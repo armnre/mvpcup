@@ -1,0 +1,79 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { KeyRound } from 'lucide-react';
+import { Input } from '@project/components/ui/input';
+import { Label } from '@project/components/ui/label';
+import { adminLogin } from '../lib/auth.functions';
+import { LogoMark } from '../components/Logo';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { ShieldCheck, LayoutDashboard, CalendarClock, Users, Scale, Settings2, BarChart3, Mic2, ScrollText } from 'lucide-react';
+import { Button } from '@project/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
+import { adminQuery, meQuery } from '../lib/queries';
+import { PageHeader } from '../components/bits';
+import { Overview, PhasesPanel, TeamsPanel, JudgesPanel, SettingsPanel, RankingPanel, EventPanel, LogPanel } from '../components/admin/panels';
+
+export const Route = createFileRoute('/admin')({
+  head: () => ({ meta: [{ title: 'مدیریت | MVPCup' }] }),
+  loader: async ({ context }) => {
+    const me = await context.queryClient.ensureQueryData(meQuery);
+    if (me.admin) await context.queryClient.ensureQueryData(adminQuery);
+  },
+  ssr: false,
+  component: Admin,
+});
+
+function Admin() {
+  const { data: me } = useSuspenseQuery(meQuery);
+  if (!me.admin) return <AdminLogin />;
+  return <AdminBody />;
+}
+
+const TABS = [
+  ['overview', 'نمای کلی', LayoutDashboard, Overview], ['phases', 'زمان‌بندی', CalendarClock, PhasesPanel], ['teams', 'تیم‌ها', Users, TeamsPanel],
+  ['judges', 'داوران', Scale, JudgesPanel], ['settings', 'موتور داوری', Settings2, SettingsPanel], ['ranking', 'رتبه‌بندی', BarChart3, RankingPanel],
+  ['event', 'روز رویداد', Mic2, EventPanel], ['log', 'لاگ', ScrollText, LogPanel],
+] as const;
+
+function AdminBody() {
+  const { data } = useSuspenseQuery(adminQuery);
+  return (
+    <div className="container mx-auto px-4 py-10">
+      <PageHeader eyebrow="پنل مدیریت" title="مرکز کنترل رقابت" desc="از پیش‌ثبت‌نام تا اعلام نتایج روی سن، همه‌چیز از اینجا مدیریت می‌شود." />
+      <Tabs defaultValue="overview" dir="rtl">
+        <TabsList className="mb-6 flex h-auto flex-wrap justify-start gap-1 bg-card/60 p-1">
+          {TABS.map(([v, l, I]) => <TabsTrigger key={v} value={v} className="gap-1.5"><I className="h-4 w-4" />{l}</TabsTrigger>)}
+        </TabsList>
+        {TABS.map(([v, , , C]) => <TabsContent key={v} value={v}><C d={data} /></TabsContent>)}
+      </Tabs>
+    </div>
+  );
+}
+
+function AdminLogin() {
+  const [u, setU] = useState('');
+  const [p, setP] = useState('');
+  const qc = useQueryClient();
+  const login = useMutation({
+    mutationFn: () => adminLogin({ data: { username: u, password: p } }),
+    onSuccess: async () => { toast.success('خوش آمدید'); await qc.resetQueries(); },
+    onError: e => toast.error(e.message),
+  });
+  return (
+    <div className="relative grid min-h-[calc(100vh-4rem)] place-items-center overflow-hidden px-4 py-16">
+      <div className="absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/25 blur-3xl" />
+      <form className="glass relative w-full max-w-md space-y-5 p-8" onSubmit={e => { e.preventDefault(); if (u && p) login.mutate(); }}>
+        <div className="flex flex-col items-center gap-3 text-center">
+          <LogoMark size={60} />
+          <h1 className="font-display text-3xl">پنل مدیریت MVPCup</h1>
+          <p className="text-sm text-muted-foreground">ورود ویژه ادمین‌های رقابت</p>
+        </div>
+        <div className="space-y-2"><Label htmlFor="u">نام کاربری</Label><Input id="u" dir="ltr" autoComplete="username" value={u} onChange={e => setU(e.target.value)} className="h-12" /></div>
+        <div className="space-y-2"><Label htmlFor="p">رمز عبور</Label><Input id="p" dir="ltr" type="password" autoComplete="current-password" value={p} onChange={e => setP(e.target.value)} className="h-12" /></div>
+        <Button type="submit" disabled={!u || !p || login.isPending} className="grad-bg h-12 w-full text-base font-bold"><KeyRound className="h-4 w-4" />{login.isPending ? 'در حال بررسی…' : 'ورود به پنل'}</Button>
+      </form>
+    </div>
+  );
+}

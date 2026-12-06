@@ -1,0 +1,9 @@
+{
+  "id": "2eq4qujx94",
+  "accessMode": "external",
+  "envVars": {
+    "ZITE_ADMIN_PASSWORD": {
+      "description": "رمز ورود پنل ادمین MVPCup (نام کاربری: admin)"
+    }
+  }
+}
