@@ -23,9 +23,9 @@ export function normMobile(raw: string) {
 
 export async function startSession(id: string, mobile: string) {
   const payload = b64(enc.encode(JSON.stringify({ id, mobile, exp: Date.now() + 30 * 864e5 })));
-  setCookie(COOKIE, `${payload}.${await sign(payload)}`, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 30 * 86400 });
+  setCookie(COOKIE, `${payload}.${await sign(payload)}`, { httpOnly: true, secure: true, sameSite: 'none', partitioned: true, path: '/', maxAge: 30 * 86400 });
 }
-export function endSession() { deleteCookie(COOKIE, { path: '/' }); }
+export function endSession() { deleteCookie(COOKIE, { path: '/', secure: true, sameSite: 'none', partitioned: true }); }
 
 export async function currentUser(): Promise<U | null> {
   const raw = getCookie(COOKIE);
