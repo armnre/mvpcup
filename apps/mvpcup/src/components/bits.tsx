@@ -19,7 +19,7 @@ export function PageHeader({ eyebrow, title, desc, children }: { eyebrow?: strin
 const STATUS_CLS: Record<string, string> = {
   approved: 'bg-[hsl(var(--success)/.15)] text-[hsl(var(--success))]',
   pending: 'bg-[hsl(var(--warning)/.15)] text-[hsl(var(--warning))]',
-  waitlist: 'bg-sky-500/15 text-sky-300',
+  waitlist: 'bg-sky-500/15 text-sky-700',
   rejected: 'bg-destructive/15 text-destructive',
 };
 export const StatusChip = ({ status }: { status: string }) => <span className={cn('chip', STATUS_CLS[status])}>{STATUS_LABEL[status] ?? status}</span>;
@@ -27,7 +27,7 @@ export const StatusChip = ({ status }: { status: string }) => <span className={c
 const PHASE: Record<PhaseStatus, [string, string]> = {
   open: ['باز', 'bg-[hsl(var(--success)/.15)] text-[hsl(var(--success))]'],
   soon: ['به‌زودی', 'bg-[hsl(var(--warning)/.15)] text-[hsl(var(--warning))]'],
-  closed: ['بسته', 'bg-white/10 text-muted-foreground'],
+  closed: ['بسته', 'bg-muted text-muted-foreground'],
 };
 export const PhaseChip = ({ s }: { s: PhaseStatus }) => <span className={cn('chip', PHASE[s][1])}>{s === 'open' && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />}{PHASE[s][0]}</span>;
 
@@ -52,7 +52,7 @@ export function Countdown({ target, label }: { target: string; label: string }) 
     <div>
       <div className="flex gap-2 sm:gap-3" dir="rtl">
         {units.map(([l, v]) => (
-          <div key={l} className="min-w-[64px] rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2 text-center backdrop-blur sm:min-w-[78px]">
+          <div key={l} className="min-w-[64px] rounded-2xl border border-border bg-muted/60 px-3 py-2 text-center backdrop-blur sm:min-w-[78px]">
             <div className="text-2xl font-black tabular-nums sm:text-3xl">{now == null ? '—' : fa(v, 0)}</div>
             <div className="text-xs text-muted-foreground">{l}</div>
           </div>

@@ -1,0 +1,59 @@
+{
+ "settings": [
+  {
+   "id": "d0ef409a-3de2-4534-8cc6-dda77b2a28c3",
+   "key": "main",
+   "judgesPerTeam": 3,
+   "aggregation": "mean",
+   "weightTrl": 50,
+   "weightMrl": 50,
+   "weightSelf": 0,
+   "threshold": 20,
+   "finalists": 8,
+   "capacity": 32,
+   "currentTeamId": ""
+  }
+ ],
+ "phases": [
+  {
+   "id": "bc658091-7f1f-46c6-b00b-ad9ce9609e8b",
+   "name": "پیش‌ثبت‌نام",
+   "key": "reg",
+   "start": "2026-11-30T20:30:00.000Z",
+   "end": "2027-01-10T20:29:00.000Z",
+   "order": 1
+  },
+  {
+   "id": "44d5bc8b-6aec-4346-9b50-048d33696125",
+   "name": "خودارزیابی تیم‌ها",
+   "key": "self",
+   "start": "2027-01-10T20:30:00.000Z",
+   "end": "2027-01-25T20:29:00.000Z",
+   "order": 2
+  },
+  {
+   "id": "7278cc5f-700a-4b5f-8263-87ff44f0d31f",
+   "name": "داوری آنلاین",
+   "key": "judge",
+   "start": "2027-01-25T20:30:00.000Z",
+   "end": "2027-02-08T20:29:00.000Z",
+   "order": 3
+  },
+  {
+   "id": "9dde89b4-95fb-4d92-8611-79f6cfa78abf",
+   "name": "اعلام فینالیست‌ها",
+   "key": "results",
+   "start": "2027-02-08T20:30:00.000Z",
+   "end": "2027-02-12T20:29:00.000Z",
+   "order": 4
+  },
+  {
+   "id": "40d8ca28-7785-4a34-bba7-3bb367cbdb44",
+   "name": "روز رویداد",
+   "key": "evt",
+   "start": "2027-02-15T05:30:00.000Z",
+   "end": "2027-02-15T14:30:00.000Z",
+   "order": 5
+  }
+ ]
+}

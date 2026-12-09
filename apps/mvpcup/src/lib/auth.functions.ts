@@ -14,8 +14,15 @@ export const requestOtp = publicFn({ method: 'POST', description: 'ارسال ک
     const code = String(10000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 90000));
     await zite.otpCodes.create({ record: { mobile, codeHash: await sha(mobile + code), expiresAt: new Date(Date.now() + 120_000).toISOString(), attempts: 0, used: false } });
     const account = await zite.accounts.findOne({ filters: { mobile } });
-    // حالت دمو: تا اتصال سرویس پیامک، کد در پاسخ برگردانده می‌شود.
-    return { mobile, demoCode: code, isNew: !account, expiresIn: 120 };
+    // With a Kavenegar key configured the code goes by SMS; otherwise demo mode shows it on screen.
+    const smsKey = process.env.KAVENEGAR_API_KEY;
+    if (smsKey) {
+      const q = new URLSearchParams({ receptor: mobile, token: code, template: process.env.KAVENEGAR_TEMPLATE || 'mvpcup' });
+      const r = await fetch(`https://api.kavenegar.com/v1/${smsKey}/verify/lookup.json?${q}`);
+      if (!r.ok) { console.error('SMS failed', r.status, await r.text()); throw new ZiteError('BAD_REQUEST', 'ارسال پیامک ناموفق بود؛ دوباره تلاش کنید'); }
+      return { mobile, demoCode: null as string | null, isNew: !account, expiresIn: 120 };
+    }
+    return { mobile, demoCode: code as string | null, isNew: !account, expiresIn: 120 };
   });
 
 export const verifyOtp = publicFn({ method: 'POST', description: 'تأیید کد یکبارمصرف و ورود یا ثبت‌نام با موبایل' })

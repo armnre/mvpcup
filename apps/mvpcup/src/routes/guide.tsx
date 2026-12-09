@@ -29,9 +29,9 @@ function Guide() {
           const M = META[m]; const on = metric === m;
           return (
             <button key={m} onClick={() => setMetric(m)} className={cn('glass glass-hover group flex items-start gap-4 p-6 text-right', on && 'border-primary/50 ring-1 ring-primary/40')}>
-              <div className={cn('grid h-14 w-14 shrink-0 place-items-center rounded-2xl transition', on ? 'grad-bg' : 'bg-white/5 text-muted-foreground')}><M.icon className="h-7 w-7" /></div>
+              <div className={cn('grid h-14 w-14 shrink-0 place-items-center rounded-2xl transition', on ? 'grad-bg' : 'bg-muted text-muted-foreground')}><M.icon className="h-7 w-7" /></div>
               <div className="flex-1">
-                <div className="flex items-center gap-2"><b className="text-2xl font-black" dir="ltr">{m}</b><span className="text-muted-foreground">— {M.name}</span><span className="chip mr-auto bg-white/5 text-muted-foreground">{fa(M.levels.length, 0)} سطح</span></div>
+                <div className="flex items-center gap-2"><b className="text-2xl font-black" dir="ltr">{m}</b><span className="text-muted-foreground">— {M.name}</span><span className="chip mr-auto bg-muted text-muted-foreground">{fa(M.levels.length, 0)} سطح</span></div>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">{M.desc}</p>
               </div>
             </button>
@@ -75,8 +75,8 @@ function Explorer({ metric }: { metric: Metric }) {
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="glass flex gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-visible">
           {levels.map((x, i) => (
-            <button key={i} onClick={() => setSel(i)} className={cn('flex min-w-[150px] items-center gap-3 rounded-xl p-2.5 text-right transition lg:min-w-0', sel === i ? 'bg-primary/15 text-foreground' : 'text-muted-foreground hover:bg-white/5 hover:text-foreground')}>
-              <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-black', sel === i ? 'grad-bg' : i < sel ? 'bg-primary/20 text-primary' : 'bg-white/5')}>{fa(i + 1, 0)}</span>
+            <button key={i} onClick={() => setSel(i)} className={cn('flex min-w-[150px] items-center gap-3 rounded-xl p-2.5 text-right transition lg:min-w-0', sel === i ? 'bg-primary/15 text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
+              <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-black', sel === i ? 'grad-bg' : i < sel ? 'bg-primary/20 text-primary' : 'bg-muted')}>{fa(i + 1, 0)}</span>
               <span className="truncate text-sm font-semibold">{x.title}</span>
             </button>
           ))}
@@ -108,7 +108,7 @@ function Explorer({ metric }: { metric: Metric }) {
 }
 
 const Box = ({ icon, title, cls, children }: { icon: React.ReactNode; title: string; cls: string; children: React.ReactNode }) => (
-  <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+  <div className="rounded-xl border border-border bg-muted/60 p-4">
     <div className={cn('mb-3 flex items-center gap-2 text-sm font-bold', cls)}>{icon}{title}</div>
     <ul className="space-y-2 text-sm leading-7">{children}</ul>
   </div>
@@ -134,7 +134,7 @@ function Evidence() {
       <h2 className="mb-5 font-display text-2xl">قدرت شاهد</h2>
       <div className="space-y-3">
         {rows.map(([I, t, ex, act, c]) => (
-          <div key={t} className="flex gap-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+          <div key={t} className="flex gap-4 rounded-xl border border-border bg-muted/60 p-4">
             <I className="h-6 w-6 shrink-0" style={{ color: `hsl(var(--${c}))` }} />
             <div className="flex-1"><b>{t}</b><div className="text-sm text-muted-foreground">{ex}</div><div className="mt-2 text-sm font-semibold" style={{ color: `hsl(var(--${c}))` }}>← {act}</div></div>
           </div>
@@ -156,7 +156,7 @@ function Faq() {
       <h2 className="mb-5 font-display text-3xl">پرسش‌های پرتکرار</h2>
       <Accordion type="single" collapsible className="glass px-6">
         {qs.map(([q, a], i) => (
-          <AccordionItem key={i} value={String(i)} className="border-white/[0.06]">
+          <AccordionItem key={i} value={String(i)} className="border-border">
             <AccordionTrigger className="text-right font-bold hover:no-underline">{q}</AccordionTrigger>
             <AccordionContent className="leading-8 text-muted-foreground">{a}</AccordionContent>
           </AccordionItem>

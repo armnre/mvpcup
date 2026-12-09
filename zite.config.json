@@ -1,8 +1,8 @@
 {
   "runtime": "start",
   "project": {
-    "name": "MVPCup Website",
-    "basePublicIdentifier": "e1b3a01e0972f152"
+    "name": "Mvpcup",
+    "basePublicIdentifier": "9e7538ec8df59df3"
   },
   "envVars": {
     "ZITE_ADMIN_PASSWORD": {
@@ -12,7 +12,7 @@
   "integrations": {
     "github": {
       "type": "github",
-      "connectionId": "svc_595424"
+      "connectionId": "svc_597539"
     }
   }
 }

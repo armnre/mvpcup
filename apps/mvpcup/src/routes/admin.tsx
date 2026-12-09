@@ -40,12 +40,14 @@ const TABS = [
 function AdminBody() {
   const { data } = useSuspenseQuery(adminQuery);
   return (
-    <div className="container mx-auto px-4 py-10">
+    <div className="container mx-auto px-4 py-6 sm:py-10">
       <PageHeader eyebrow="پنل مدیریت" title="مرکز کنترل رقابت" desc="از پیش‌ثبت‌نام تا اعلام نتایج روی سن، همه‌چیز از اینجا مدیریت می‌شود." />
       <Tabs defaultValue="overview" dir="rtl">
-        <TabsList className="mb-6 flex h-auto flex-wrap justify-start gap-1 bg-card/60 p-1">
-          {TABS.map(([v, l, I]) => <TabsTrigger key={v} value={v} className="gap-1.5"><I className="h-4 w-4" />{l}</TabsTrigger>)}
-        </TabsList>
+        <div className="sticky top-16 z-30 -mx-4 mb-6 bg-background/85 px-4 py-2 backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto border border-border bg-card p-1 [scrollbar-width:none] sm:flex-wrap">
+            {TABS.map(([v, l, I]) => <TabsTrigger key={v} value={v} className="shrink-0 gap-1.5 px-3 py-2"><I className="h-4 w-4" />{l}</TabsTrigger>)}
+          </TabsList>
+        </div>
         {TABS.map(([v, , , C]) => <TabsContent key={v} value={v}><C d={data} /></TabsContent>)}
       </Tabs>
     </div>

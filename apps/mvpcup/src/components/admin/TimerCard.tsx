@@ -18,7 +18,7 @@ export function TimerCard({ icons }: { icons: { Play: LucideIcon; Pause: LucideI
       <div className={`text-6xl font-black tabular-nums ${r != null && r < 60 ? 'text-destructive' : ''}`}>{r == null ? '--:--' : `${fa(Math.floor(r / 60), 0).padStart(2, '۰')}:${fa(r % 60, 0).padStart(2, '۰')}`}</div>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         <Button size="sm" className="grad-bg" onClick={() => start(900, 'ارائه')}><Play className="h-4 w-4" />ارائه ۱۵ دقیقه</Button>
-        <Button size="sm" variant="outline" className="border-white/15" onClick={() => start(300, 'پرسش و پاسخ')}>پرسش و پاسخ ۵ دقیقه</Button>
+        <Button size="sm" variant="outline" className="border-border" onClick={() => start(300, 'پرسش و پاسخ')}>پرسش و پاسخ ۵ دقیقه</Button>
         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setEnd(null)}><Pause className="h-4 w-4" />توقف</Button>
       </div>
     </div>

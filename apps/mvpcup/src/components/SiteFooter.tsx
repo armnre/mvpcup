@@ -3,7 +3,7 @@ import { LogoMark } from './Logo';
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-white/[0.06]">
+    <footer className="mt-20 border-t border-border">
       <div className="container mx-auto grid gap-8 px-4 py-10 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2 text-lg font-black" dir="ltr"><LogoMark size={30} />MVP<span className="grad-text">Cup</span>.ir</div>

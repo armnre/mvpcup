@@ -30,7 +30,7 @@ function JudgeTeam() {
         <h1 className="text-2xl font-black">{t.name} <span className="chip bg-primary/10 align-middle text-primary">{t.domain}</span></h1>
         <p className="mt-2 leading-7 text-muted-foreground">{t.description}</p>
         {t.mvpLink && <a href={t.mvpLink} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm text-accent hover:underline">مشاهده MVP<ExternalLink className="h-3.5 w-3.5" /></a>}
-        <div className="mt-4 flex gap-2">{(['TRL', 'MRL'] as const).map(m => <Button key={m} variant={tab === m ? 'default' : 'outline'} onClick={() => setTab(m)} className={tab === m ? 'grad-bg' : 'border-white/15'}>{m} · {st(m)}</Button>)}</div>
+        <div className="mt-4 flex gap-2">{(['TRL', 'MRL'] as const).map(m => <Button key={m} variant={tab === m ? 'default' : 'outline'} onClick={() => setTab(m)} className={tab === m ? 'grad-bg' : 'border-border'}>{m} · {st(m)}</Button>)}</div>
       </div>
       <details className="glass p-4 text-sm"><summary className="cursor-pointer font-bold">یادآوری قواعد امتیازدهی</summary><div className="mt-2 space-y-1 text-muted-foreground">{RULES.map(r => <div key={r}>• {r}</div>)}</div></details>
       <MetricPanel key={tab} teamId={t.id} metric={tab} v={t[tab]} locked={t.locked} />
@@ -83,7 +83,7 @@ function MetricPanel({ teamId, metric, v, locked }: { teamId: string; metric: Me
             <div><label className="mb-1 block text-sm">نقاط قوت، ضعف و گام بعدی</label><Textarea rows={3} value={fb} disabled={ro} onChange={e => setFb(e.target.value)} /></div>
             <div className="flex flex-wrap gap-2">
               <Button disabled={ro || save.isPending} className="grad-bg font-bold" onClick={() => save.mutate(true)}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}ثبت نهایی {metric}</Button>
-              <Button disabled={ro || save.isPending} variant="outline" className="border-white/15" onClick={() => save.mutate(false)}>ذخیره پیش‌نویس</Button>
+              <Button disabled={ro || save.isPending} variant="outline" className="border-border" onClick={() => save.mutate(false)}>ذخیره پیش‌نویس</Button>
               {ro && <span className="self-center text-sm text-destructive">امتیازها قفل شده‌اند</span>}
             </div>
           </>

@@ -58,14 +58,14 @@ function PhaseRow({ p }: { p: D['phases'][number] }) {
   const [s, setS] = useState(toLocal(p.start)), [e, setE] = useState(toLocal(p.end)), [m, setM] = useState<'auto' | 'open' | 'closed'>((p.manualStatus as 'open') ?? 'auto');
   const save = useAct(() => savePhase({ data: { id: p.id, start: fromLocal(s), end: fromLocal(e), manualStatus: m } }), 'ذخیره شد');
   return (
-    <div className="rounded-xl border border-white/[0.07] p-4">
-      <div className="mb-3 flex items-center gap-2 font-bold">{p.name}<PhaseChip s={phaseStatus(p)} />{p.manualStatus && <span className="chip bg-white/10">دستی</span>}</div>
+    <div className="rounded-xl border border-border p-4">
+      <div className="mb-3 flex items-center gap-2 font-bold">{p.name}<PhaseChip s={phaseStatus(p)} />{p.manualStatus && <span className="chip bg-muted">دستی</span>}</div>
       <div className="grid gap-3 md:grid-cols-4">
         <div><label className="text-xs text-muted-foreground">شروع (وقت تهران)</label><Input type="datetime-local" value={s} onChange={x => setS(x.target.value)} /><div className="mt-1 text-xs text-muted-foreground">{faDate(p.start)}</div></div>
         <div><label className="text-xs text-muted-foreground">پایان (وقت تهران)</label><Input type="datetime-local" value={e} onChange={x => setE(x.target.value)} /><div className="mt-1 text-xs text-muted-foreground">{faDate(p.end)}</div></div>
         <div><label className="text-xs text-muted-foreground">وضعیت</label>
           <Select value={m} onValueChange={v => setM(v as 'auto')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="auto">خودکار بر اساس زمان</SelectItem><SelectItem value="open">باز (دستی)</SelectItem><SelectItem value="closed">بسته (دستی)</SelectItem></SelectContent></Select></div>
-        <div className="flex items-end gap-2"><Button className="grad-bg flex-1" disabled={save.isPending} onClick={() => save.mutate(undefined)}>ذخیره</Button><Button variant="outline" className="border-white/15" onClick={() => setE(toLocal(new Date(+new Date(fromLocal(e)) + 864e5).toISOString()))}>+۱ روز</Button></div>
+        <div className="flex items-end gap-2"><Button className="grad-bg flex-1" disabled={save.isPending} onClick={() => save.mutate(undefined)}>ذخیره</Button><Button variant="outline" className="border-border" onClick={() => setE(toLocal(new Date(+new Date(fromLocal(e)) + 864e5).toISOString()))}>+۱ روز</Button></div>
       </div>
     </div>
   );
@@ -86,7 +86,7 @@ export function TeamsPanel({ d }: { d: D }) {
         <Bar value={(ap / d.settings.capacity) * 100} className="h-3" />
         <div className="mt-4 flex flex-wrap gap-2">
           {d.settings.started ? <span className="chip bg-[hsl(var(--success)/.15)] text-[hsl(var(--success))]">رقابت شروع شده؛ فهرست قفل است</span> : <>
-            <Button variant="outline" className="border-white/15" disabled={fill.isPending} onClick={() => fill.mutate(undefined)}><Wand2 className="h-4 w-4" />تکمیل خودکار به ترتیب ثبت</Button>
+            <Button variant="outline" className="border-border" disabled={fill.isPending} onClick={() => fill.mutate(undefined)}><Wand2 className="h-4 w-4" />تکمیل خودکار به ترتیب ثبت</Button>
             <AlertDialog>
               <AlertDialogTrigger asChild><Button className="grad-bg font-bold" disabled={ap !== d.settings.capacity}>نهایی‌سازی و شروع رقابت</Button></AlertDialogTrigger>
               <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>شروع رسمی رقابت؟</AlertDialogTitle><AlertDialogDescription>فهرست تیم‌ها قفل می‌شود و تیم‌های در انتظار به لیست انتظار منتقل می‌شوند. این کار برگشت‌پذیر نیست.</AlertDialogDescription></AlertDialogHeader>
@@ -100,16 +100,16 @@ export function TeamsPanel({ d }: { d: D }) {
         <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead><tr className="text-muted-foreground"><th className="p-2 text-right">کد</th><th className="p-2 text-right">تیم</th><th className="p-2 text-right">سرپرست / تماس</th><th className="p-2 text-right">خودارزیابی</th><th className="p-2 text-right">وضعیت</th><th /></tr></thead>
           <tbody>{list.map(t => (
-            <tr key={t.id} className="border-t border-white/5 hover:bg-white/[0.02]">
+            <tr key={t.id} className="border-t border-border hover:bg-muted">
               <td className="p-2" dir="ltr">{trackCode(t.trackingNumber)}</td>
               <td className="p-2"><b>{t.name}</b><div className="text-xs text-muted-foreground">{t.domain}</div></td>
               <td className="p-2">{t.leaderName}<div className="text-xs text-muted-foreground" dir="ltr">{t.mobile}</div></td>
               <td className="p-2">{t.hasSelf ? <span className="text-[hsl(var(--success))]">✓ کامل</span> : <span className="text-[hsl(var(--warning))]">ناقص</span>}</td>
               <td className="p-2"><StatusChip status={t.status} /></td>
               <td className="whitespace-nowrap p-2">{!d.settings.started && <div className="flex gap-1">
-                <Button size="sm" variant="outline" className="h-7 border-white/15" onClick={() => status.mutate({ id: t.id, status: 'approved' })}>تأیید</Button>
-                <Button size="sm" variant="outline" className="h-7 border-white/15" onClick={() => status.mutate({ id: t.id, status: 'waitlist' })}>انتظار</Button>
-                <Button size="sm" variant="outline" className="h-7 border-white/15 text-destructive" onClick={() => status.mutate({ id: t.id, status: 'rejected' })}>رد</Button></div>}</td>
+                <Button size="sm" variant="outline" className="h-7 border-border" onClick={() => status.mutate({ id: t.id, status: 'approved' })}>تأیید</Button>
+                <Button size="sm" variant="outline" className="h-7 border-border" onClick={() => status.mutate({ id: t.id, status: 'waitlist' })}>انتظار</Button>
+                <Button size="sm" variant="outline" className="h-7 border-border text-destructive" onClick={() => status.mutate({ id: t.id, status: 'rejected' })}>رد</Button></div>}</td>
             </tr>))}</tbody>
         </table>{!list.length && <p className="p-6 text-center text-muted-foreground">تیمی یافت نشد.</p>}</div>
       </Card>
@@ -128,7 +128,7 @@ function JudgeForm({ d, j, onDone }: { d: D; j?: D['judges'][number]; onDone: ()
       <Input placeholder="جستجوی تیم..." value={cq} onChange={e => setCq(e.target.value)} />
       <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">{d.teams.filter(t => t.name.includes(cq)).map(t => {
         const on = f.conflicts.includes(t.id);
-        return <button key={t.id} type="button" onClick={() => setF({ ...f, conflicts: on ? f.conflicts.filter(x => x !== t.id) : [...f.conflicts, t.id] })} className={`chip border px-2.5 py-1 ${on ? 'border-destructive bg-destructive/15 text-destructive' : 'border-white/10'}`}>{t.name}</button>;
+        return <button key={t.id} type="button" onClick={() => setF({ ...f, conflicts: on ? f.conflicts.filter(x => x !== t.id) : [...f.conflicts, t.id] })} className={`chip border px-2.5 py-1 ${on ? 'border-destructive bg-destructive/15 text-destructive' : 'border-border'}`}>{t.name}</button>;
       })}</div>
       <div className="flex gap-2"><Button className="grad-bg" disabled={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: onDone })}>ذخیره</Button><Button variant="ghost" onClick={onDone}>انصراف</Button></div>
     </div>
@@ -141,16 +141,16 @@ export function JudgesPanel({ d }: { d: D }) {
   const assign = useAct(() => autoAssign(), 'تخصیص انجام شد');
   const name = (id: string) => d.teams.find(t => t.id === id)?.name ?? '';
   return (
-    <Card title="داوران و تضاد منافع" action={<div className="flex gap-2"><Button variant="outline" className="border-white/15" onClick={() => setEdit('new')}>+ داور جدید</Button><Button className="grad-bg" disabled={assign.isPending} onClick={() => assign.mutate(undefined)}><Wand2 className="h-4 w-4" />تخصیص خودکار متعادل</Button></div>}>
+    <Card title="داوران و تضاد منافع" action={<div className="flex gap-2"><Button variant="outline" className="border-border" onClick={() => setEdit('new')}>+ داور جدید</Button><Button className="grad-bg" disabled={assign.isPending} onClick={() => assign.mutate(undefined)}><Wand2 className="h-4 w-4" />تخصیص خودکار متعادل</Button></div>}>
       <p className="mb-4 text-sm text-muted-foreground">داور با همان ایمیلی که اینجا ثبت می‌کنید وارد سایت می‌شود و پنل داوری برایش باز است. تخصیص فعلی: {fa(d.assigns.length, 0)} مورد (هر تیم {fa(d.settings.judgesPerTeam, 0)} داور).</p>
       {edit === 'new' && <div className="mb-4"><JudgeForm d={d} onDone={() => setEdit(null)} /></div>}
       <div className="space-y-2">{d.judges.map(j => edit === j.id ? <JudgeForm key={j.id} d={d} j={j} onDone={() => setEdit(null)} /> : (
-        <div key={j.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.07] p-3">
+        <div key={j.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3">
           <div className="min-w-[160px] flex-1"><b>{j.name}</b><div className="text-xs text-muted-foreground" dir="ltr">{j.mobile}</div></div>
           <span className="text-sm text-muted-foreground">{j.expertise}</span>
           <span className="text-sm">تخصیص: {fa(d.assigns.filter(a => a.judge === j.id).length, 0)} · ثبت: {fa(d.scores.filter(s => s.judge === j.id && s.submitted).length, 0)}</span>
           <span className="text-xs text-destructive">{j.conflicts.map(name).join('، ')}</span>
-          <Button size="sm" variant="outline" className="border-white/15" onClick={() => setEdit(j.id)}>ویرایش</Button>
+          <Button size="sm" variant="outline" className="border-border" onClick={() => setEdit(j.id)}>ویرایش</Button>
           <Button size="icon" variant="ghost" className="text-destructive" onClick={() => del.mutate(j.id)}><Trash2 className="h-4 w-4" /></Button>
         </div>))}
         {!d.judges.length && <p className="text-center text-muted-foreground">هنوز داوری ثبت نشده است.</p>}</div>
@@ -185,7 +185,7 @@ export function SettingsPanel({ d }: { d: D }) {
       </Card>
       <Card title="ادمین‌ها">
         <div className="mb-3 flex gap-2"><Input dir="ltr" placeholder="09121234567" inputMode="tel" value={email} onChange={e => setEmail(e.target.value)} /><Button onClick={() => add.mutate(undefined, { onSuccess: () => setEmail('') })}>افزودن</Button></div>
-        {d.admins.map(a => <div key={a.id} className="flex items-center justify-between border-t border-white/5 py-2 text-sm" dir="ltr"><span>{a.mobile}</span><Button size="icon" variant="ghost" className="text-destructive" onClick={() => rm.mutate(a.id)}><Trash2 className="h-4 w-4" /></Button></div>)}
+        {d.admins.map(a => <div key={a.id} className="flex items-center justify-between border-t border-border py-2 text-sm" dir="ltr"><span>{a.mobile}</span><Button size="icon" variant="ghost" className="text-destructive" onClick={() => rm.mutate(a.id)}><Trash2 className="h-4 w-4" /></Button></div>)}
       </Card>
     </div>
   );
@@ -202,7 +202,7 @@ export function RankingPanel({ d }: { d: D }) {
   const tot = d.assigns.length;
   return (
     <div className="space-y-5">
-      <Card title="پیشرفت داوری" action={<div className="flex gap-2"><Button variant="outline" className="border-white/15" onClick={csv}><Download className="h-4 w-4" />خروجی CSV</Button><Button className={d.settings.published ? '' : 'grad-bg'} variant={d.settings.published ? 'destructive' : 'default'} onClick={() => publish.mutate(!d.settings.published)}>{d.settings.published ? 'پنهان‌سازی نتایج' : 'انتشار نتایج'}</Button></div>}>
+      <Card title="پیشرفت داوری" action={<div className="flex gap-2"><Button variant="outline" className="border-border" onClick={csv}><Download className="h-4 w-4" />خروجی CSV</Button><Button className={d.settings.published ? '' : 'grad-bg'} variant={d.settings.published ? 'destructive' : 'default'} onClick={() => publish.mutate(!d.settings.published)}>{d.settings.published ? 'پنهان‌سازی نتایج' : 'انتشار نتایج'}</Button></div>}>
         <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
           <Kpi n={`${fa(d.scores.filter(s => s.submitted && s.metric === 'TRL').length, 0)}/${fa(tot, 0)}`} l="TRL ثبت‌شده" /><Kpi n={`${fa(d.scores.filter(s => s.submitted && s.metric === 'MRL').length, 0)}/${fa(tot, 0)}`} l="MRL ثبت‌شده" />
           <Kpi n={fa(d.ranked.length, 0)} l="تیم رتبه‌بندی‌شده" /><Kpi n={fa(d.ranked.filter(r => r.flag).length, 0)} l="نیازمند بازبینی" />
@@ -243,19 +243,19 @@ export function EventPanel({ d }: { d: D }) {
         {d.slots.length ? d.slots.map((s, i) => (
           <div key={s.id} className={`flex items-center gap-3 rounded-xl p-2.5 ${s.team === d.settings.currentTeamId ? 'bg-primary/10 ring-1 ring-primary/40' : ''}`}>
             <span className="w-5 text-muted-foreground">{fa(i + 1, 0)}</span><span className="flex-1 font-bold">{name(s.team)}</span><span className="text-xs text-muted-foreground">{faDate(s.at)}</span>
-            <Button size="sm" variant="outline" className="border-white/15" onClick={() => set.mutate({ currentTeamId: s.team })}>{s.team === d.settings.currentTeamId ? 'روی سن' : 'تعیین'}</Button>
+            <Button size="sm" variant="outline" className="border-border" onClick={() => set.mutate({ currentTeamId: s.team })}>{s.team === d.settings.currentTeamId ? 'روی سن' : 'تعیین'}</Button>
           </div>)) : <p className="text-sm text-muted-foreground">ابتدا رتبه‌بندی را کامل کنید و سپس برنامه را بسازید.</p>}
       </Card>
       <div className="space-y-5">
         <Card title="کنترل سن">
           <div className="mb-3 text-sm">تیم فعلی: <b className="text-primary">{name(d.settings.currentTeamId ?? '')}</b></div>
-          <div className="flex flex-wrap gap-2"><Button variant="outline" className="border-white/15" onClick={() => go(-1)}><SkipForward className="h-4 w-4" />قبلی</Button><Button className="grad-bg" onClick={() => go(1)}>بعدی<SkipBack className="h-4 w-4" /></Button>
+          <div className="flex flex-wrap gap-2"><Button variant="outline" className="border-border" onClick={() => go(-1)}><SkipForward className="h-4 w-4" />قبلی</Button><Button className="grad-bg" onClick={() => go(1)}>بعدی<SkipBack className="h-4 w-4" /></Button>
             <Button variant="ghost" onClick={() => setTick(t => t + 1)}>بازنشانی تایمر</Button></div>
           <TimerCard key={timerKey} icons={{ Play, Pause }} />
         </Card>
         <Card title="صفحه نمایش روی پروژکتور">
           <label className="flex items-center justify-between rounded-xl bg-muted/50 p-3"><span>نمایش نتایج فینالیست‌ها روی صفحه سن</span><Switch checked={d.settings.projector} onCheckedChange={v => set.mutate({ projector: v })} /></label>
-          <Button asChild variant="outline" className="mt-3 border-white/15"><Link to="/stage" target="_blank"><ExternalLink className="h-4 w-4" />باز کردن صفحه سن (تمام‌صفحه)</Link></Button>
+          <Button asChild variant="outline" className="mt-3 border-border"><Link to="/stage" target="_blank"><ExternalLink className="h-4 w-4" />باز کردن صفحه سن (تمام‌صفحه)</Link></Button>
         </Card>
       </div>
     </div>
@@ -264,7 +264,7 @@ export function EventPanel({ d }: { d: D }) {
 
 export const LogPanel = ({ d }: { d: D }) => (
   <Card title="لاگ تغییرات">
-    <div className="overflow-x-auto"><table className="w-full text-sm"><tbody>{d.logs.map(l => <tr key={l.id} className="border-t border-white/5"><td className="whitespace-nowrap p-2 text-muted-foreground">{faDate(l.at)}</td><td className="p-2" dir="ltr">{l.actor}</td><td className="p-2">{l.action}</td></tr>)}</tbody></table>
+    <div className="overflow-x-auto"><table className="w-full text-sm"><tbody>{d.logs.map(l => <tr key={l.id} className="border-t border-border"><td className="whitespace-nowrap p-2 text-muted-foreground">{faDate(l.at)}</td><td className="p-2" dir="ltr">{l.actor}</td><td className="p-2">{l.action}</td></tr>)}</tbody></table>
       {!d.logs.length && <p className="text-center text-muted-foreground">موردی ثبت نشده است.</p>}</div>
   </Card>
 );

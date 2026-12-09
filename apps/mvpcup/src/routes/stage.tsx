@@ -13,7 +13,7 @@ export const Route = createFileRoute('/stage')({
 function Stage() {
   const { data } = useSuspenseQuery(stageQuery);
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-8">
+    <div className="dark relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background p-8 text-foreground">
       <div className="grid-bg absolute inset-0" />
       <Link to="/" className="absolute right-6 top-6 text-xl font-black" dir="ltr">MVP<span className="text-primary">Cup</span></Link>
       <AnimatePresence mode="wait">

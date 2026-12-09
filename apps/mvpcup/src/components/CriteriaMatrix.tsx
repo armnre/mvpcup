@@ -24,7 +24,7 @@ export function CriteriaMatrix({ metric, checks, onChange, disabled }: { metric:
         const done = l.criteria.filter((_, j) => set.has(`${i}.${j}`)).length;
         const full = done === l.criteria.length;
         return (
-          <div key={i} className={cn('rounded-xl border transition', full ? 'border-[hsl(var(--success)/.35)] bg-[hsl(var(--success)/.05)]' : 'border-white/[0.07]')}>
+          <div key={i} className={cn('rounded-xl border transition', full ? 'border-[hsl(var(--success)/.35)] bg-[hsl(var(--success)/.05)]' : 'border-border')}>
             <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center gap-3 p-3 text-right">
               <span className={cn('grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-black', full ? 'bg-[hsl(var(--success))] text-background' : 'bg-muted')}>{fa(i + 1, 0)}</span>
               <span className="flex-1 font-semibold">{l.title}</span>
@@ -32,19 +32,19 @@ export function CriteriaMatrix({ metric, checks, onChange, disabled }: { metric:
               <ChevronDown className={cn('h-4 w-4 transition', open === i && 'rotate-180')} />
             </button>
             {open === i && (
-              <div className="space-y-2 border-t border-white/[0.06] p-3">
+              <div className="space-y-2 border-t border-border p-3">
                 <p className="text-sm leading-7 text-muted-foreground">{l.desc}</p>
                 {l.criteria.map((c, j) => {
                   const k = `${i}.${j}`, on = set.has(k);
                   return (
                     <button type="button" key={k} disabled={disabled} onClick={() => toggle(k)}
-                      className={cn('flex w-full items-start gap-3 rounded-lg p-2 text-right text-sm transition', !disabled && 'hover:bg-white/5', on && 'bg-primary/5')}>
-                      <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border', on ? 'border-primary bg-primary text-primary-foreground' : 'border-white/20')}>{on && <Check className="h-3.5 w-3.5" />}</span>
+                      className={cn('flex w-full items-start gap-3 rounded-lg p-2 text-right text-sm transition', !disabled && 'hover:bg-muted', on && 'bg-primary/5')}>
+                      <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border', on ? 'border-primary bg-primary text-primary-foreground' : 'border-border')}>{on && <Check className="h-3.5 w-3.5" />}</span>
                       <span className="leading-6">{c}</span>
                     </button>
                   );
                 })}
-                <div className="rounded-lg bg-white/[0.03] p-2 text-xs leading-6 text-muted-foreground">📎 {l.evidence.join(' · ')}<br />⚠️ {l.mistake}</div>
+                <div className="rounded-lg bg-muted/60 p-2 text-xs leading-6 text-muted-foreground">📎 {l.evidence.join(' · ')}<br />⚠️ {l.mistake}</div>
               </div>
             )}
           </div>

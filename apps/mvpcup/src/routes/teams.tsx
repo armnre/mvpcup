@@ -26,7 +26,7 @@ function Gallery() {
       </PageHeader>
       <div className="mb-6 flex flex-wrap gap-2">
         {['', ...DOMAINS].map(d => (
-          <button key={d} onClick={() => setDom(d)} className={`chip border px-3 py-1.5 transition ${dom === d ? 'border-primary bg-primary text-primary-foreground' : 'border-white/10 hover:border-primary/40'}`}>{d || 'همه'}</button>
+          <button key={d} onClick={() => setDom(d)} className={`chip border px-3 py-1.5 transition ${dom === d ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary/40'}`}>{d || 'همه'}</button>
         ))}
       </div>
       {list.length ? (

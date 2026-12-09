@@ -21,6 +21,7 @@ export const registerTeam = publicFn({ method: 'POST', description: 'پیش‌ث
     const context = { user: await requireUser() };
     const st = await regOpen();
     if (st.started) throw new ZiteError('CONFLICT', 'پیش‌ثبت‌نام بسته شده و رقابت شروع شده است');
+    if (!st.open) throw new ZiteError('CONFLICT', 'مهلت پیش‌ثبت‌نام باز نیست');
     const [mine, dup] = await Promise.all([
       zite.teams.findOne({ filters: { ownerMobile: context.user.mobile } }),
       zite.teams.findOne({ filters: { name: data.name } }),
@@ -49,7 +50,7 @@ export const getMyTeam = publicFn({ method: 'GET', description: 'پرونده ت
     status: t.status ?? 'pending', consent: !!t.consent, trackingNumber: t.trackingNumber ?? 0, version: t.version ?? 1,
     trlChecks: parseChecks(t.selfTrlChecks), mrlChecks: parseChecks(t.selfMrlChecks),
     trlEvidence: t.selfTrlEvidence ?? '', mrlEvidence: t.selfMrlEvidence ?? '',
-    editable: st.open || !st.started, published: st.published, result,
+    editable: !st.started, published: st.published, result,
   };
 });
 
@@ -60,7 +61,7 @@ export const saveTeamInfo = publicFn({ method: 'POST', description: 'ویرای�
     const t = await zite.teams.findOne({ filters: { ownerMobile: context.user.mobile } });
     if (!t) throw new ZiteError('NOT_FOUND', 'تیمی برای شما ثبت نشده');
     const st = await regOpen();
-    if (!st.open && st.started) throw new ZiteError('FORBIDDEN', 'مهلت ویرایش به پایان رسیده است');
+    if (st.started) throw new ZiteError('FORBIDDEN', 'رقابت شروع شده و ویرایش پرونده بسته است');
     await zite.teams.update({ id: t.id, record: { ...data, mvpLink: data.mvpLink || undefined, version: (t.version ?? 1) + 1 } });
   });
 
@@ -71,7 +72,7 @@ export const saveSelfAssessment = publicFn({ method: 'POST', description: 'ذخ�
     const t = await zite.teams.findOne({ filters: { ownerMobile: context.user.mobile } });
     if (!t) throw new ZiteError('NOT_FOUND', 'تیمی برای شما ثبت نشده');
     const st = await regOpen();
-    if (!st.open && st.started) throw new ZiteError('FORBIDDEN', 'مهلت خودارزیابی به پایان رسیده است');
+    if (st.started) throw new ZiteError('FORBIDDEN', 'رقابت شروع شده و خودارزیابی قفل است');
     if (levelOf(data.metric, data.checks) < 1) throw new ZiteError('BAD_REQUEST', 'حداقل همه سنجه‌های سطح ۱ باید تأیید شوند');
     const json = JSON.stringify(data.checks);
     await zite.teams.update({ id: t.id, record: data.metric === 'TRL'

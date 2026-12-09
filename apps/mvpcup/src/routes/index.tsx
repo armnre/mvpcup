@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ClipboardCheck, FlaskConical, Scale, Mic2, Rocket, Trophy, Users, Gauge, Sparkles } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, ClipboardCheck, EyeOff, FlaskConical, MessageSquareText, Mic2, Scale, Sparkles, Target, Trophy, Users } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { homeQuery } from '../lib/queries';
 import { fa, faDate, phaseStatus } from '../lib/levels';
@@ -12,129 +12,217 @@ export const Route = createFileRoute('/')({
   component: Home,
 });
 
-const fade = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.6 } };
+const fade = { initial: { opacity: 0, y: 20 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' }, transition: { duration: 0.55 } };
+
+type HomeData = ReturnType<typeof useHome>;
+const useHome = () => useSuspenseQuery(homeQuery).data;
 
 function Home() {
-  const { data } = useSuspenseQuery(homeQuery);
-  const next = data.phases.find(p => phaseStatus(p) !== 'closed');
-  const ns = next ? phaseStatus(next) : null;
+  const data = useHome();
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div className="grid-bg absolute inset-0" />
-        <div className="container relative mx-auto grid items-center gap-12 px-4 pb-20 pt-14 lg:grid-cols-[1.2fr_1fr] lg:pt-24">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-            <span className="chip border border-primary/30 bg-primary/10 px-3 py-1 text-primary"><Sparkles className="h-3.5 w-3.5" />{data.started ? 'رقابت آغاز شده است' : 'پیش‌ثبت‌نام باز است'}</span>
-            <h1 className="mt-6 font-display text-5xl leading-[1.3] md:text-7xl">
-              رقابت بزرگ استارتاپ‌ها<br /><span className="grad-text">از ایده تا MVP</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-9 text-muted-foreground">
-              {fa(data.capacity, 0)} تیم، یک معیار مشترک: آمادگی فناوری (TRL) و آمادگی بازار (MRL). داوری مستقل، بازخورد واقعی و ارائه حضوری فینالیست‌ها.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="grad-bg h-12 rounded-xl px-6 text-base font-bold shadow-xl shadow-primary/25"><Link to="/register">پیش‌ثبت‌نام تیم<ArrowLeft className="h-4 w-4" /></Link></Button>
-              <Button asChild size="lg" variant="outline" className="h-12 rounded-xl border-white/15 bg-white/[0.03] px-6"><Link to="/guide">راهنمای TRL و MRL</Link></Button>
-            </div>
-            {next && <div className="mt-10"><Countdown target={(ns === 'soon' ? next.start : next.end) ?? new Date().toISOString()} label={`تا ${ns === 'soon' ? 'شروع' : 'پایان'}: ${next.name}`} /></div>}
-          </motion.div>
-          <HeroArt />
-        </div>
-      </section>
-
-      <section className="container mx-auto px-4">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {[
-            [Users, `${fa(data.approved, 0)}/${fa(data.capacity, 0)}`, 'تیم تأییدشده'],
-            [ClipboardCheck, fa(data.registered, 0), 'پیش‌ثبت‌نام'],
-            [Scale, fa(data.judges, 0), 'داور متخصص'],
-            [Trophy, fa(data.finalists, 0), 'فینالیست'],
-          ].map(([Icon, n, l], i) => {
-            const I = Icon as typeof Users;
-            return (
-              <motion.div key={i} {...fade} transition={{ delay: i * 0.08, duration: 0.5 }} className="glass glass-hover p-5">
-                <I className="h-5 w-5 text-primary" />
-                <div className="mt-3 text-3xl font-black">{n as string}</div>
-                <div className="text-sm text-muted-foreground">{l as string}</div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="container mx-auto mt-24 px-4">
-        <motion.div {...fade} className="mb-10 text-center">
-          <div className="text-sm font-bold text-primary">مسیر رقابت</div>
-          <h2 className="mt-2 font-display text-4xl">چهار گام تا جام</h2>
-        </motion.div>
-        <div className="grid gap-4 md:grid-cols-4">
-          {[
-            [ClipboardCheck, 'پیش‌ثبت‌نام', 'ثبت تیم، معرفی ایده و دریافت کد پیگیری'],
-            [FlaskConical, 'MVP و خودارزیابی', 'ارسال محصول و تیک‌زدن سنجه‌های TRL و MRL با شاهد'],
-            [Scale, 'داوری مستقل', 'داوران ابتدا مستقل ارزیابی می‌کنند، سپس خودارزیابی را می‌بینند'],
-            [Mic2, 'ارائه حضوری', 'فینالیست‌ها روی سن ارائه می‌دهند و برنده معرفی می‌شود'],
-          ].map(([Icon, t, d], i) => {
-            const I = Icon as typeof Users;
-            return (
-              <motion.div key={i} {...fade} transition={{ delay: i * 0.1, duration: 0.5 }} className="glass glass-hover group relative overflow-hidden p-6 transition hover:-translate-y-1 hover:border-primary/30">
-                <div className="absolute -left-6 -top-6 text-8xl font-black text-white/[0.03]">{fa(i + 1, 0)}</div>
-                <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><I className="h-6 w-6" /></div>
-                <h3 className="mt-4 text-lg font-bold">{t as string}</h3>
-                <p className="mt-1 text-sm leading-7 text-muted-foreground">{d as string}</p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="container mx-auto mt-24 grid gap-6 px-4 lg:grid-cols-2">
-        <motion.div {...fade} className="glass glass-hover p-6 md:p-8">
-          <h2 className="font-display text-3xl">زمان‌بندی</h2>
-          <div className="mt-6 space-y-1">
-            {data.phases.map((p, i) => {
-              const s = phaseStatus(p);
-              return (
-                <div key={p.id} className="relative flex gap-4 pb-6">
-                  {i < data.phases.length - 1 && <span className="absolute right-[7px] top-6 h-full w-0.5 bg-border" />}
-                  <span className={`relative z-10 mt-1.5 h-4 w-4 shrink-0 rounded-full ${s === 'open' ? 'bg-[hsl(var(--success))] shadow-[0_0_0_6px_hsl(var(--success)/.2)]' : s === 'soon' ? 'bg-[hsl(var(--warning))]' : 'bg-muted-foreground/50'}`} />
-                  <div><div className="flex items-center gap-2 font-bold">{p.name}<PhaseChip s={s} /></div><div className="mt-1 text-sm text-muted-foreground">{faDate(p.start)} ← {faDate(p.end)}</div></div>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
-        <motion.div {...fade} className="glass glass-hover relative overflow-hidden p-6 md:p-8">
-          <Gauge className="absolute -bottom-6 -left-6 h-40 w-40 text-primary/10" />
-          <h2 className="font-display text-3xl">چرا TRL و MRL؟</h2>
-          <p className="mt-4 leading-8 text-muted-foreground">به‌جای قضاوت سلیقه‌ای، هر تیم با سنجه‌های مشخص و شاهد قابل راستی‌آزمایی ارزیابی می‌شود: TRL نشان می‌دهد محصول از نظر فنی چقدر بالغ است و MRL نشان می‌دهد بازار چقدر آن را پذیرفته.</p>
-          <ul className="mt-5 space-y-3 text-sm">
-            {['۹ سطح آمادگی فناوری بر پایه NASA / ISO 16290', '۱۰ سطح آمادگی بازار با شاهد از مشتری واقعی', 'داوری کور: داور پیش از دیدن خودارزیابی رأی می‌دهد', 'بازخورد اختصاصی برای هر تیم پس از انتشار نتایج'].map(x => (
-              <li key={x} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" />{x}</li>
-            ))}
-          </ul>
-          <Button asChild variant="outline" className="mt-6 border-white/15"><Link to="/guide">مطالعه راهنما</Link></Button>
-        </motion.div>
-      </section>
-
-      <section className="container mx-auto mt-24 px-4">
-        <motion.div {...fade} className="relative overflow-hidden rounded-3xl p-10 text-center md:p-16 grad-bg">
-          <div className="grid-bg absolute inset-0 opacity-40" />
-          <Rocket className="floaty relative mx-auto h-12 w-12 text-primary-foreground" />
-          <h2 className="relative mt-4 font-display text-4xl text-primary-foreground md:text-4xl">آماده‌ای MVP خودت رو به جام برسونی؟</h2>
-          <p className="relative mx-auto mt-3 max-w-xl text-primary-foreground/80">پیش‌ثبت‌نام چند دقیقه بیشتر طول نمی‌کشد. کد پیگیری را نگه دارید.</p>
-          <Button asChild size="lg" className="relative mt-6 h-12 rounded-xl bg-background px-8 font-bold text-foreground hover:bg-background/90"><Link to="/register">شروع کنیم</Link></Button>
-        </motion.div>
-      </section>
+      <Hero data={data} />
+      <Stats data={data} />
+      <Journey />
+      <Metrics />
+      <Timeline data={data} />
+      <Values />
+      <FinalCta started={data.started} />
     </>
   );
 }
 
-function HeroArt() {
+function SectionHead({ eyebrow, title, desc }: { eyebrow: string; title: string; desc?: string }) {
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9 }} className="relative mx-auto w-full max-w-[520px]">
-      <div className="absolute inset-8 rounded-full bg-primary/30 blur-3xl" />
-      <div className="relative" style={{ maskImage: 'radial-gradient(circle at center, black 58%, transparent 71%)' }}>
-        <img src="https://images.fillout.com/947325/2eq4qujx94/generated-images/tyfmzRZvdeb7YENtX3U6Zd/img_4jqOZaBsuVKRkd6e.jpg" alt="موشک MVPCup" className="floaty aspect-square w-full object-cover" />
-      </div>
+    <motion.div {...fade} className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+      <span className="chip bg-secondary text-secondary-foreground">{eyebrow}</span>
+      <h2 className="mt-4 font-display text-3xl leading-snug sm:text-4xl">{title}</h2>
+      {desc && <p className="mt-3 leading-8 text-muted-foreground">{desc}</p>}
     </motion.div>
+  );
+}
+
+function Hero({ data }: { data: HomeData }) {
+  const next = data.phases.find(p => phaseStatus(p) !== 'closed');
+  const ns = next ? phaseStatus(next) : null;
+  return (
+    <section className="relative overflow-hidden">
+      <div className="dot-bg absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
+      <div className="container relative mx-auto grid items-center gap-10 px-4 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pb-24 lg:pt-20">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+          <span className="chip border border-primary/20 bg-secondary px-3 py-1.5 text-secondary-foreground">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />{data.started ? 'رقابت آغاز شده است' : 'پیش‌ثبت‌نام دوره جدید باز است'}
+          </span>
+          <h1 className="mt-6 font-display text-[2.4rem] leading-[1.3] sm:text-5xl lg:text-[4.1rem]">
+            محصولت را بساز،<br /><span className="grad-text">جام را ببر.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
+            MVPCup رقابت ملی {fa(data.capacity, 0)} تیم استارتاپی است؛ با معیار شفاف آمادگی فناوری (TRL) و بازار (MRL)، داوری مستقل و ارائه حضوری فینالیست‌ها.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            {!data.started && <Button asChild size="lg" className="grad-bg h-12 rounded-xl px-7 text-base"><Link to="/register">پیش‌ثبت‌نام تیم<ArrowLeft className="h-4 w-4" /></Link></Button>}
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-xl px-7 text-base"><Link to="/guide">قوانین و راهنما</Link></Button>
+          </div>
+          <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            {['داوری کور و مستقل', 'بازخورد اختصاصی', 'ارائه روی سن'].map(x => <span key={x} className="flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-primary" />{x}</span>)}
+          </div>
+        </motion.div>
+        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }} className="relative">
+          <div className="navy-panel relative overflow-hidden rounded-[2rem] p-5 shadow-2xl sm:p-7">
+            <img src="https://images.fillout.com/950640/uy875qmdtu/generated-images/9XFo7hdqyWtuLcP1YDgZ7h/img_an10jQnOrYwsdA2i.jpg" alt="جام MVPCup" className="mx-auto aspect-square w-full max-w-[420px] object-cover [mask-image:radial-gradient(circle,black_55%,transparent_72%)]" />
+            {next && (
+              <div className="relative -mt-6 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur [&_.text-muted-foreground]:text-white/60 [&_.border-border]:border-white/10 [&_.bg-muted\/60]:bg-white/[0.06]">
+                <Countdown target={(ns === 'soon' ? next.start : next.end) ?? new Date().toISOString()} label={`تا ${ns === 'soon' ? 'شروع' : 'پایان'}: ${next.name}`} />
+              </div>
+            )}
+          </div>
+          <div className="absolute -bottom-5 -right-3 hidden items-center gap-3 rounded-2xl border border-border bg-card p-3 pl-5 shadow-xl sm:flex">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent/15 text-accent"><Trophy className="h-5 w-5" /></span>
+            <div><div className="text-xs text-muted-foreground">فینالیست‌ها</div><div className="font-black">{fa(data.finalists, 0)} تیم برتر</div></div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function Stats({ data }: { data: HomeData }) {
+  const items = [
+    [Users, `${fa(data.approved, 0)}/${fa(data.capacity, 0)}`, 'تیم تأییدشده'],
+    [ClipboardCheck, fa(data.registered, 0), 'پیش‌ثبت‌نام'],
+    [Scale, fa(data.judges, 0), 'داور متخصص'],
+    [Trophy, fa(data.finalists, 0), 'فینالیست'],
+  ] as const;
+  return (
+    <section className="container mx-auto px-4">
+      <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-4">
+        {items.map(([I, n, l], i) => (
+          <motion.div key={l} {...fade} transition={{ delay: i * 0.06, duration: 0.5 }} className="flex items-center gap-3 border-border p-5 [&:nth-child(-n+2)]:border-b md:border-b-0 md:[&:not(:first-child)]:border-r sm:p-6 [&:nth-child(even)]:border-r">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><I className="h-5 w-5" /></span>
+            <div><div className="text-2xl font-black tabular-nums sm:text-3xl">{n}</div><div className="text-xs text-muted-foreground sm:text-sm">{l}</div></div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Journey() {
+  const steps = [
+    [ClipboardCheck, 'پیش‌ثبت‌نام', 'ثبت تیم با موبایل، معرفی ایده و دریافت کد پیگیری.'],
+    [FlaskConical, 'MVP و خودارزیابی', 'ارسال لینک محصول و تیک‌زدن سنجه‌های TRL و MRL همراه با شاهد.'],
+    [Scale, 'داوری مستقل', 'داوران اول مستقل رأی می‌دهند، سپس خودارزیابی تیم را می‌بینند.'],
+    [Mic2, 'فینال روی سن', 'تیم‌های برتر ارائه حضوری می‌دهند و برنده معرفی می‌شود.'],
+  ] as const;
+  return (
+    <section className="container mx-auto mt-24 px-4 sm:mt-32">
+      <SectionHead eyebrow="مسیر رقابت" title="چهار گام تا جام" desc="هر گام در پنل اختصاصی شما انجام می‌شود و وضعیتش همیشه شفاف است." />
+      <div className="relative grid gap-4 md:grid-cols-4">
+        <div className="absolute inset-x-[12%] top-11 hidden h-px bg-gradient-to-l from-transparent via-border to-transparent md:block" />
+        {steps.map(([I, t, d], i) => (
+          <motion.div key={t} {...fade} transition={{ delay: i * 0.08, duration: 0.5 }} className="glass glass-hover relative p-6">
+            <div className="flex items-center justify-between">
+              <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25"><I className="h-6 w-6" /></span>
+              <span className="font-mono text-3xl font-bold text-foreground/10">۰{fa(i + 1, 0)}</span>
+            </div>
+            <h3 className="mt-5 text-lg font-bold">{t}</h3>
+            <p className="mt-1.5 text-sm leading-7 text-muted-foreground">{d}</p>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Metrics() {
+  return (
+    <section className="container mx-auto mt-24 px-4 sm:mt-32">
+      <SectionHead eyebrow="معیار مشترک داوری" title="دو سنجه، یک زبان مشترک" desc="به‌جای قضاوت سلیقه‌ای، هر تیم با سنجه‌های مشخص و شاهد قابل راستی‌آزمایی ارزیابی می‌شود." />
+      <div className="grid gap-6 md:grid-cols-2">
+        <motion.div {...fade} className="glass glass-hover overflow-hidden">
+          <img src="https://images.fillout.com/950640/uy875qmdtu/generated-images/fawmW7faxqAJhri2yASzgj/img_B-7sOceCStHuzCcB.jpg" alt="آمادگی فناوری" className="aspect-[16/9] w-full object-cover" />
+          <div className="p-6 sm:p-7"><span className="chip bg-secondary font-mono text-secondary-foreground">TRL · ۱–۹</span><h3 className="mt-3 text-xl font-bold">آمادگی فناوری</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">محصول از نظر فنی چقدر بالغ است؛ از ایده روی کاغذ تا سیستم اثبات‌شده در محیط واقعی، بر پایه NASA / ISO 16290.</p></div>
+        </motion.div>
+        <motion.div {...fade} transition={{ delay: 0.1, duration: 0.55 }} className="glass glass-hover overflow-hidden">
+          <img src="https://images.fillout.com/950640/uy875qmdtu/generated-images/ptzynHd9VUYQFHGWP2A2uf/img_MiZEY-NZk4VrpyoV.jpg" alt="آمادگی بازار" className="aspect-[16/9] w-full object-cover" />
+          <div className="p-6 sm:p-7"><span className="chip bg-accent/15 font-mono text-[hsl(32_90%_32%)]">MRL · ۱–۱۰</span><h3 className="mt-3 text-xl font-bold">آمادگی بازار</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">بازار چقدر محصول را پذیرفته؛ از شناخت مسئله تا مشتری پرداخت‌کننده و رشد تکرارپذیر، با شاهد از مشتری واقعی.</p></div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function Timeline({ data }: { data: HomeData }) {
+  return (
+    <section className="container mx-auto mt-24 grid gap-6 px-4 sm:mt-32 lg:grid-cols-[1fr_1.1fr]">
+      <motion.div {...fade} className="glass p-6 sm:p-8">
+        <span className="chip bg-secondary text-secondary-foreground">زمان‌بندی</span>
+        <h2 className="mt-3 font-display text-3xl">تقویم رقابت</h2>
+        <ol className="mt-7">
+          {data.phases.map((p, i) => {
+            const s = phaseStatus(p);
+            return (
+              <li key={p.id} className="relative flex gap-4 pb-7 last:pb-0">
+                {i < data.phases.length - 1 && <span className="absolute right-[9px] top-6 h-full w-px bg-border" />}
+                <span className={`relative z-10 mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${s === 'open' ? 'border-[hsl(var(--success))] bg-[hsl(var(--success))] shadow-[0_0_0_5px_hsl(var(--success)/.15)]' : s === 'soon' ? 'border-[hsl(var(--warning))] bg-card' : 'border-border bg-muted'}`} />
+                <div className="min-w-0"><div className="flex flex-wrap items-center gap-2 font-bold">{p.name}<PhaseChip s={s} /></div><div className="mt-1 text-sm text-muted-foreground">{faDate(p.start)} ← {faDate(p.end)}</div></div>
+              </li>
+            );
+          })}
+        </ol>
+      </motion.div>
+      <motion.div {...fade} className="relative min-h-[360px] overflow-hidden rounded-2xl shadow-lg">
+        <img src="https://images.fillout.com/950640/uy875qmdtu/generated-images/5BB5cNyvt8wYXvjV2ggAm5/img_DalZWWUCBOlRVGkw.jpg" alt="ارائه فینالیست‌ها روی سن" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--navy))] via-[hsl(var(--navy)/.6)] to-transparent" />
+        <div className="relative flex h-full flex-col justify-end p-6 text-white sm:p-8">
+          <span className="chip w-fit bg-accent text-accent-foreground"><Mic2 className="h-3.5 w-3.5" />روز رویداد</span>
+          <h2 className="mt-3 font-display text-3xl">فینال روی سن</h2>
+          <p className="mt-2 max-w-md leading-8 text-white/75">{fa(data.finalists, 0)} تیم برتر محصولشان را زنده ارائه می‌دهند و جام MVPCup به بهترین تیم می‌رسد.</p>
+          <Button asChild variant="secondary" className="mt-5 w-fit bg-white text-[hsl(var(--navy))] hover:bg-white/90"><Link to="/program">برنامه ارائه‌ها<ArrowLeft className="h-4 w-4" /></Link></Button>
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
+function Values() {
+  const items = [
+    [EyeOff, 'داوری کور', 'داور پیش از دیدن خودارزیابی تیم رأی مستقل خود را ثبت می‌کند.'],
+    [Target, 'شاهدمحور', 'هر سنجه فقط با شاهد قابل راستی‌آزمایی پذیرفته می‌شود.'],
+    [MessageSquareText, 'بازخورد واقعی', 'هر تیم بازخورد اختصاصی داوران را در پنل خود می‌بیند.'],
+    [Sparkles, 'شفافیت کامل', 'وزن‌ها و روش امتیازدهی از پیش اعلام و رتبه‌بندی منتشر می‌شود.'],
+  ] as const;
+  return (
+    <section className="container mx-auto mt-24 px-4 sm:mt-32">
+      <SectionHead eyebrow="چرا MVPCup" title="رقابتی منصفانه، برای رشد واقعی" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(([I, t, d], i) => (
+          <motion.div key={t} {...fade} transition={{ delay: i * 0.06, duration: 0.5 }} className="rounded-2xl border border-border bg-card/60 p-6 transition hover:bg-card hover:shadow-md">
+            <I className="h-6 w-6 text-primary" />
+            <h3 className="mt-4 font-bold">{t}</h3>
+            <p className="mt-1.5 text-sm leading-7 text-muted-foreground">{d}</p>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FinalCta({ started }: { started: boolean }) {
+  return (
+    <section className="container mx-auto my-24 px-4 sm:my-32">
+      <motion.div {...fade} className="navy-panel relative overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-12 sm:py-20">
+        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-primary/40 blur-3xl" />
+        <div className="absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-accent/30 blur-3xl" />
+        <div className="relative">
+          <h2 className="font-display text-3xl leading-snug sm:text-5xl">آماده‌ای MVP خودت را<br />به جام برسانی؟</h2>
+          <p className="mx-auto mt-4 max-w-lg leading-8 text-white/70">{started ? 'رقابت آغاز شده است؛ نتایج و برنامه ارائه‌ها را دنبال کنید.' : 'پیش‌ثبت‌نام کمتر از سه دقیقه طول می‌کشد. کد پیگیری را نگه دارید.'}</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" className="h-12 rounded-xl bg-white px-8 text-base font-bold text-[hsl(var(--navy))] hover:bg-white/90"><Link to={started ? '/results' : '/register'}>{started ? 'دیدن نتایج' : 'شروع پیش‌ثبت‌نام'}</Link></Button>
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-xl border-white/25 bg-transparent px-8 text-base text-white hover:bg-white/10 hover:text-white"><Link to="/track">پیگیری با کد</Link></Button>
+          </div>
+        </div>
+      </motion.div>
+    </section>
   );
 }

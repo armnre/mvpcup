@@ -5,6 +5,7 @@ import { Toaster } from '@project/components/ui/sonner';
 import appCss from '../index.css?url';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
+import { MobileTabBar } from '../components/MobileTabBar';
 
 function Shell() {
   const stage = useRouterState({ select: s => s.location.pathname.startsWith('/stage') });
@@ -13,7 +14,8 @@ function Shell() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1"><Outlet /></main>
-      <SiteFooter />
+      <div className="pb-20 lg:pb-0"><SiteFooter /></div>
+      <MobileTabBar />
     </div>
   );
 }
@@ -22,7 +24,8 @@ export const Route = createRootRouteWithContext<ZiteRouterContext>()({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+      { name: 'theme-color', content: '#f7f9fc' },
       { title: 'MVPCup | رقابت ملی MVP استارتاپ‌ها' },
       { name: 'description', content: 'MVPCup.ir — رقابت ۳۲ تیم استارتاپی با ارزیابی TRL و MRL، داوری مستقل و ارائه حضوری فینالیست‌ها.' },
     ],
@@ -34,7 +37,7 @@ export const Route = createRootRouteWithContext<ZiteRouterContext>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" className="dark">
+    <html lang="fa" dir="rtl">
       <head>
         <HeadContent />
       </head>

@@ -24,14 +24,14 @@ const toFa = (s: string) => s.replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
 
 function Login() {
   return (
-    <div className="relative grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
+    <div className="relative grid min-h-[calc(100dvh-4rem)] lg:grid-cols-2">
       <SidePanel />
-      <div className="grid place-items-center px-4 py-12">
+      <div className="grid place-items-center px-4 py-8 sm:py-12">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
           <div className="mb-8 flex flex-col items-center gap-3 text-center lg:hidden"><LogoMark size={56} /></div>
-          <h1 className="font-display text-4xl">ورود / ثبت‌نام</h1>
+          <h1 className="font-display text-3xl sm:text-4xl">ورود / ثبت‌نام</h1>
           <p className="mt-2 text-muted-foreground">فقط با شماره موبایل؛ بدون نیاز به رمز عبور.</p>
-          <div className="glass mt-6 p-6">
+          <div className="glass mt-6 p-5 sm:p-7">
             <MobileFlow />
           </div>
           <p className="mt-6 text-center text-xs leading-6 text-muted-foreground">با ورود، <Link to="/guide" className="text-primary hover:underline">قوانین رقابت</Link> را می‌پذیرید.</p>
@@ -57,7 +57,7 @@ function useDone() {
 function MobileFlow() {
   const [mobile, setMobile] = useState('');
   const [step, setStep] = useState<'phone' | 'code'>('phone');
-  const [info, setInfo] = useState<{ demoCode: string; isNew: boolean; mobile: string } | null>(null);
+  const [info, setInfo] = useState<{ demoCode: string | null; isNew: boolean; mobile: string } | null>(null);
   const [left, setLeft] = useState(0);
   const send = useMutation({
     mutationFn: () => requestOtp({ data: { mobile } }),
@@ -79,7 +79,7 @@ function MobileFlow() {
   return <CodeStep info={info!} left={left} onBack={() => setStep('phone')} onResend={() => send.mutate()} resending={send.isPending} />;
 }
 
-function CodeStep({ info, left, onBack, onResend, resending }: { info: { demoCode: string; isNew: boolean; mobile: string }; left: number; onBack: () => void; onResend: () => void; resending: boolean }) {
+function CodeStep({ info, left, onBack, onResend, resending }: { info: { demoCode: string | null; isNew: boolean; mobile: string }; left: number; onBack: () => void; onResend: () => void; resending: boolean }) {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const done = useDone();
@@ -88,10 +88,12 @@ function CodeStep({ info, left, onBack, onResend, resending }: { info: { demoCod
   return (
     <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (ready) verify.mutate(); }}>
       <button type="button" onClick={onBack} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowRight className="h-4 w-4" />ویرایش شماره <b dir="ltr" className="text-foreground">{toFa(info.mobile)}</b></button>
-      <div className="flex items-center gap-3 rounded-xl border border-accent/30 bg-accent/10 p-3 text-sm">
-        <Sparkles className="h-5 w-5 shrink-0 text-accent" />
-        <span>حالت دمو — کد شما: <b className="font-mono text-lg tracking-[0.3em] text-accent" dir="ltr">{info.demoCode}</b></span>
-      </div>
+      {info.demoCode ? (
+        <div className="flex items-center gap-3 rounded-xl border border-accent/30 bg-accent/10 p-3 text-sm">
+          <Sparkles className="h-5 w-5 shrink-0 text-accent" />
+          <span>حالت دمو — کد شما: <b className="font-mono text-lg tracking-[0.3em] text-accent" dir="ltr">{info.demoCode}</b></span>
+        </div>
+      ) : <p className="text-sm text-muted-foreground">کد ۵ رقمی به شماره شما پیامک شد.</p>}
       <OtpInput value={code} onChange={setCode} />
       {info.isNew && <div className="space-y-2"><Label htmlFor="n">نام و نام خانوادگی</Label><Input id="n" value={name} onChange={e => setName(e.target.value)} placeholder="مثلاً سارا محمدی" className="h-12" /></div>}
       <Button disabled={!ready || verify.isPending} className="grad-bg h-12 w-full text-base font-bold">{verify.isPending ? 'در حال بررسی…' : info.isNew ? 'ساخت حساب و ورود' : 'ورود'}</Button>
@@ -122,7 +124,7 @@ function OtpInput({ value, onChange }: { value: string; onChange: (v: string) =>
 function SidePanel() {
   const items = [[Users, 'تیم‌ها', 'پیش‌ثبت‌نام، پرونده MVP و خودارزیابی'], [Gavel, 'داوران', 'ارزیابی مستقل و ثبت بازخورد'], [Trophy, 'نتایج', 'رتبه‌بندی شفاف بر پایه TRL و MRL']] as const;
   return (
-    <div className="relative hidden overflow-hidden border-l border-white/[0.06] bg-card/40 lg:flex lg:flex-col lg:justify-center lg:p-14">
+    <div className="relative hidden overflow-hidden border-l border-border bg-card lg:flex lg:flex-col lg:justify-center lg:p-14">
       <div className="grid-bg absolute inset-0" />
       <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-primary/25 blur-3xl" />
       <div className="absolute -bottom-20 right-0 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
@@ -132,7 +134,7 @@ function SidePanel() {
         <p className="mt-4 max-w-md leading-8 text-muted-foreground">یک حساب برای همه نقش‌ها؛ با شماره موبایل وارد شوید و پنل مخصوص خودتان را ببینید.</p>
         <div className="mt-10 space-y-4">
           {items.map(([I, t, d]) => (
-            <div key={t} className="flex items-center gap-4"><div className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-primary"><I className="h-5 w-5" /></div><div><b>{t}</b><div className="text-sm text-muted-foreground">{d}</div></div></div>
+            <div key={t} className="flex items-center gap-4"><div className="grid h-12 w-12 place-items-center rounded-2xl border border-border bg-muted/60 text-primary"><I className="h-5 w-5" /></div><div><b>{t}</b><div className="text-sm text-muted-foreground">{d}</div></div></div>
           ))}
         </div>
       </div>
