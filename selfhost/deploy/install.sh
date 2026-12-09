@@ -53,7 +53,9 @@ echo "==> Build"
 sudo -u mvpcup -H npm ci --no-audit --no-fund || sudo -u mvpcup -H npm install --no-audit --no-fund
 sudo -u mvpcup -H npm run build
 
-echo "==> Service"
+NODE_BIN="$(command -v node)"
+"$NODE_BIN" -e 'if (+process.versions.node.split(".")[0] < 22) { console.error("Node 22+ required, found " + process.version); process.exit(1) }'
+echo "==> Service (node: $NODE_BIN $("$NODE_BIN" -v))"
 cat > /etc/systemd/system/mvpcup.service <<UNIT
 [Unit]
 Description=MVPCup web app
@@ -62,7 +64,7 @@ After=network.target postgresql.service
 User=mvpcup
 WorkingDirectory=$APP_DIR/selfhost
 EnvironmentFile=$APP_DIR/selfhost/.env
-ExecStart=/usr/bin/node server.mjs
+ExecStart=$NODE_BIN server.mjs
 Restart=always
 RestartSec=3
 [Install]
@@ -71,11 +73,11 @@ UNIT
 systemctl daemon-reload && systemctl enable mvpcup && systemctl restart mvpcup
 
 echo "==> Nginx"
-SERVER_NAME="${DOMAIN:-_}"
+SERVER_NAME="${DOMAIN:-$(echo "$URL" | sed 's#http://##')}"
 [ -n "$DOMAIN" ] && SERVER_NAME="$DOMAIN www.$DOMAIN"
 cat > /etc/nginx/sites-available/mvpcup <<NGX
 server {
-  listen 80 default_server;
+  listen 80;
   server_name $SERVER_NAME;
   client_max_body_size 20m;
   location / {
@@ -90,7 +92,6 @@ server {
 }
 NGX
 ln -sf /etc/nginx/sites-available/mvpcup /etc/nginx/sites-enabled/mvpcup
-rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
 command -v ufw >/dev/null && ufw status | grep -q active && ufw allow 'Nginx Full' || true
 
