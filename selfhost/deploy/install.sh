@@ -35,7 +35,8 @@ sudo -u postgres psql -tc "SELECT 1 FROM pg_roles WHERE rolname='mvpcup'" | grep
 sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='mvpcup'" | grep -q 1 || sudo -u postgres psql -c "CREATE DATABASE mvpcup OWNER mvpcup;"
 
 echo "==> Code"
-if [ -d "$APP_DIR/.git" ]; then git -C "$APP_DIR" fetch origin "$BRANCH" && git -C "$APP_DIR" reset --hard "origin/$BRANCH"
+git config --global --add safe.directory "$APP_DIR" 2>/dev/null || true
+if [ -d "$APP_DIR/.git" ]; then git -C "$APP_DIR" fetch origin "$BRANCH"; git -C "$APP_DIR" reset --hard "origin/$BRANCH"
 else git clone --branch "$BRANCH" "$REPO" "$APP_DIR"; fi
 chown -R mvpcup:mvpcup "$APP_DIR"
 cd "$APP_DIR/selfhost"
@@ -95,7 +96,7 @@ server {
 NGX
 # remove stale config (older installer used default_server, which clashes with nginx's default site)
 rm -f /etc/nginx/sites-enabled/mvpcup
-grep -rl "default_server" /etc/nginx/sites-enabled/ 2>/dev/null | while read f; do sed -i 's/ default_server//g' "$f"; done
+for f in $(grep -rl "default_server" /etc/nginx/sites-enabled/ 2>/dev/null || true); do sed -i 's/ default_server//g' "$f"; done
 ln -sf /etc/nginx/sites-available/mvpcup /etc/nginx/sites-enabled/mvpcup
 nginx -t && systemctl reload nginx
 command -v ufw >/dev/null && ufw status | grep -q active && ufw allow 'Nginx Full' || true
