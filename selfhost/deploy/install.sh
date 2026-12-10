@@ -16,10 +16,14 @@ echo "==> System packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y curl git nginx postgresql postgresql-contrib ca-certificates gnupg openssl
-if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
+NODE_BIN=/usr/bin/node
+if [ ! -x "$NODE_BIN" ] || [ "$("$NODE_BIN" -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -y nodejs
 fi
+"$NODE_BIN" -e 'if (+process.versions.node.split(".")[0] < 22) { console.error("Node 22+ required, found " + process.version); process.exit(1) }'
+# Always use the system Node 22 (ignore older nodes in /usr/local/bin or nvm)
+RUN_AS="sudo -u mvpcup -H env PATH=/usr/bin:/bin"
 id mvpcup >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin mvpcup
 
 echo "==> PostgreSQL"
@@ -50,11 +54,9 @@ ENV
 chmod 600 .env; chown mvpcup:mvpcup .env
 
 echo "==> Build"
-sudo -u mvpcup -H npm ci --no-audit --no-fund || sudo -u mvpcup -H npm install --no-audit --no-fund
-sudo -u mvpcup -H npm run build
+$RUN_AS npm ci --no-audit --no-fund || $RUN_AS npm install --no-audit --no-fund
+$RUN_AS npm run build
 
-NODE_BIN="$(command -v node)"
-"$NODE_BIN" -e 'if (+process.versions.node.split(".")[0] < 22) { console.error("Node 22+ required, found " + process.version); process.exit(1) }'
 echo "==> Service (node: $NODE_BIN $("$NODE_BIN" -v))"
 cat > /etc/systemd/system/mvpcup.service <<UNIT
 [Unit]
@@ -91,6 +93,9 @@ server {
   }
 }
 NGX
+# remove stale config (older installer used default_server, which clashes with nginx's default site)
+rm -f /etc/nginx/sites-enabled/mvpcup
+grep -rl "default_server" /etc/nginx/sites-enabled/ 2>/dev/null | while read f; do sed -i 's/ default_server//g' "$f"; done
 ln -sf /etc/nginx/sites-available/mvpcup /etc/nginx/sites-enabled/mvpcup
 nginx -t && systemctl reload nginx
 command -v ufw >/dev/null && ufw status | grep -q active && ufw allow 'Nginx Full' || true
@@ -98,7 +103,7 @@ command -v ufw >/dev/null && ufw status | grep -q active && ufw allow 'Nginx Ful
 if [ -n "$DOMAIN" ] && [ -n "$EMAIL" ]; then
   echo "==> HTTPS (Let's Encrypt)"
   apt-get install -y certbot python3-certbot-nginx
-  certbot --nginx -d "$DOMAIN" -d "www.$DOMAIN" --non-interactive --agree-tos -m "$EMAIL" --redirect || echo "certbot failed: check that DNS for $DOMAIN points to this server, then rerun: certbot --nginx -d $DOMAIN"
+  certbot --nginx -d "$DOMAIN" -d "www.$DOMAIN" --non-interactive --agree-tos -m "$EMAIL" --redirect || certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$EMAIL" --redirect || echo "certbot failed: check that DNS for $DOMAIN points to this server, then rerun: certbot --nginx -d $DOMAIN"
 fi
 
 sleep 2
