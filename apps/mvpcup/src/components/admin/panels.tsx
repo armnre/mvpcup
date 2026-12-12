@@ -13,6 +13,7 @@ import type { getAdminData } from '../../lib/admin.functions';
 import { fa, faDate, phaseStatus, trackCode } from '../../lib/levels';
 import { Bar, PhaseChip, StatusChip } from '../bits';
 import { TimerCard } from './TimerCard';
+import { JalaliDateTimePicker } from '../JalaliDateTimePicker';
 
 export type D = Awaited<ReturnType<typeof getAdminData>>;
 
@@ -51,21 +52,18 @@ export function Overview({ d }: { d: D }) {
   );
 }
 
-const toLocal = (iso: string | null) => iso ? new Date(+new Date(iso) + 3.5 * 36e5).toISOString().slice(0, 16) : '';
-const fromLocal = (v: string) => new Date(+new Date(v + 'Z') - 3.5 * 36e5).toISOString();
-
 function PhaseRow({ p }: { p: D['phases'][number] }) {
-  const [s, setS] = useState(toLocal(p.start)), [e, setE] = useState(toLocal(p.end)), [m, setM] = useState<'auto' | 'open' | 'closed'>((p.manualStatus as 'open') ?? 'auto');
-  const save = useAct(() => savePhase({ data: { id: p.id, start: fromLocal(s), end: fromLocal(e), manualStatus: m } }), 'ذخیره شد');
+  const [s, setS] = useState(p.start ?? null), [e, setE] = useState(p.end ?? null), [m, setM] = useState<'auto' | 'open' | 'closed'>((p.manualStatus as 'open') ?? 'auto');
+  const save = useAct(() => { if (!s || !e) throw new Error('شروع و پایان را انتخاب کنید'); return savePhase({ data: { id: p.id, start: s, end: e, manualStatus: m } }); }, 'ذخیره شد');
   return (
     <div className="rounded-xl border border-border p-4">
       <div className="mb-3 flex items-center gap-2 font-bold">{p.name}<PhaseChip s={phaseStatus(p)} />{p.manualStatus && <span className="chip bg-muted">دستی</span>}</div>
       <div className="grid gap-3 md:grid-cols-4">
-        <div><label className="text-xs text-muted-foreground">شروع (وقت تهران)</label><Input type="datetime-local" value={s} onChange={x => setS(x.target.value)} /><div className="mt-1 text-xs text-muted-foreground">{faDate(p.start)}</div></div>
-        <div><label className="text-xs text-muted-foreground">پایان (وقت تهران)</label><Input type="datetime-local" value={e} onChange={x => setE(x.target.value)} /><div className="mt-1 text-xs text-muted-foreground">{faDate(p.end)}</div></div>
+        <div><label className="text-xs text-muted-foreground">شروع (وقت تهران)</label><JalaliDateTimePicker value={s} onChange={setS} /><div className="mt-1 text-xs text-muted-foreground">{faDate(p.start)}</div></div>
+        <div><label className="text-xs text-muted-foreground">پایان (وقت تهران)</label><JalaliDateTimePicker value={e} onChange={setE} /><div className="mt-1 text-xs text-muted-foreground">{faDate(p.end)}</div></div>
         <div><label className="text-xs text-muted-foreground">وضعیت</label>
           <Select value={m} onValueChange={v => setM(v as 'auto')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="auto">خودکار بر اساس زمان</SelectItem><SelectItem value="open">باز (دستی)</SelectItem><SelectItem value="closed">بسته (دستی)</SelectItem></SelectContent></Select></div>
-        <div className="flex items-end gap-2"><Button className="grad-bg flex-1" disabled={save.isPending} onClick={() => save.mutate(undefined)}>ذخیره</Button><Button variant="outline" className="border-border" onClick={() => setE(toLocal(new Date(+new Date(fromLocal(e)) + 864e5).toISOString()))}>+۱ روز</Button></div>
+        <div className="flex items-end gap-2"><Button className="grad-bg flex-1" disabled={save.isPending} onClick={() => save.mutate(undefined)}>ذخیره</Button><Button variant="outline" className="border-border" disabled={!e} onClick={() => e && setE(new Date(+new Date(e) + 864e5).toISOString())}>+۱ روز</Button></div>
       </div>
     </div>
   );

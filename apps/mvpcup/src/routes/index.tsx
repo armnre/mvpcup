@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { ArrowLeft, BadgeCheck, ClipboardCheck, EyeOff, FlaskConical, MessageSquareText, Mic2, Scale, Sparkles, Target, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, Cpu, TrendingUp, BadgeCheck, ClipboardCheck, EyeOff, FlaskConical, MessageSquareText, Mic2, Scale, Sparkles, Target, Trophy, Users } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { homeQuery } from '../lib/queries';
 import { fa, faDate, phaseStatus } from '../lib/levels';
@@ -138,17 +138,53 @@ function Metrics() {
   return (
     <section className="container mx-auto mt-24 px-4 sm:mt-32">
       <SectionHead eyebrow="معیار مشترک داوری" title="دو سنجه، یک زبان مشترک" desc="به‌جای قضاوت سلیقه‌ای، هر تیم با سنجه‌های مشخص و شاهد قابل راستی‌آزمایی ارزیابی می‌شود." />
-      <div className="grid gap-6 md:grid-cols-2">
-        <motion.div {...fade} className="glass glass-hover overflow-hidden">
-          <img src="https://images.fillout.com/950640/uy875qmdtu/generated-images/fawmW7faxqAJhri2yASzgj/img_B-7sOceCStHuzCcB.jpg" alt="آمادگی فناوری" className="aspect-[16/9] w-full object-cover" />
-          <div className="p-6 sm:p-7"><span className="chip bg-secondary font-mono text-secondary-foreground">TRL · ۱–۹</span><h3 className="mt-3 text-xl font-bold">آمادگی فناوری</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">محصول از نظر فنی چقدر بالغ است؛ از ایده روی کاغذ تا سیستم اثبات‌شده در محیط واقعی، بر پایه NASA / ISO 16290.</p></div>
-        </motion.div>
-        <motion.div {...fade} transition={{ delay: 0.1, duration: 0.55 }} className="glass glass-hover overflow-hidden">
-          <img src="https://images.fillout.com/950640/uy875qmdtu/generated-images/ptzynHd9VUYQFHGWP2A2uf/img_MiZEY-NZk4VrpyoV.jpg" alt="آمادگی بازار" className="aspect-[16/9] w-full object-cover" />
-          <div className="p-6 sm:p-7"><span className="chip bg-accent/15 font-mono text-[hsl(32_90%_32%)]">MRL · ۱–۱۰</span><h3 className="mt-3 text-xl font-bold">آمادگی بازار</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">بازار چقدر محصول را پذیرفته؛ از شناخت مسئله تا مشتری پرداخت‌کننده و رشد تکرارپذیر، با شاهد از مشتری واقعی.</p></div>
-        </motion.div>
+      <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+        {METRIC_CARDS.map((c, i) => <MetricCard key={c.m} c={c} i={i} />)}
       </div>
     </section>
+  );
+}
+
+const METRIC_CARDS = [
+  { m: 'TRL' as const, range: '۱–۹', title: 'آمادگی فناوری', icon: Cpu, img: 'https://images.fillout.com/950640/uy875qmdtu/generated-images/fawmW7faxqAJhri2yASzgj/img_B-7sOceCStHuzCcB.jpg',
+    desc: 'محصول از نظر فنی چقدر بالغ است؛ از ایده روی کاغذ تا سیستم اثبات‌شده در محیط واقعی، بر پایه NASA / ISO 16290.', steps: ['ایده', 'نمونه آزمایشگاهی', 'محیط واقعی'], tone: 'from-primary/90 to-primary/40' },
+  { m: 'MRL' as const, range: '۱–۱۰', title: 'آمادگی بازار', icon: TrendingUp, img: 'https://images.fillout.com/950640/uy875qmdtu/generated-images/ptzynHd9VUYQFHGWP2A2uf/img_MiZEY-NZk4VrpyoV.jpg',
+    desc: 'بازار چقدر محصول را پذیرفته؛ از شناخت مسئله تا مشتری پرداخت‌کننده و رشد تکرارپذیر، با شاهد از مشتری واقعی.', steps: ['شناخت مسئله', 'مشتری پرداخت‌کننده', 'رشد تکرارپذیر'], tone: 'from-accent/90 to-accent/40' },
+];
+
+function MetricCard({ c, i }: { c: (typeof METRIC_CARDS)[number]; i: number }) {
+  const Icon = c.icon;
+  return (
+    <motion.div {...fade} transition={{ delay: i * 0.1, duration: 0.55 }} className="h-full">
+      <Link to="/guide" search={{ m: c.m }} aria-label={`راهنمای ${c.title}`}
+        className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm outline-none transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary">
+        <div className="relative aspect-[16/8] overflow-hidden">
+          <img src={c.img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 sm:p-6">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-mono text-xs font-bold text-white backdrop-blur">{c.m} · {c.range}</span>
+              <h3 className="mt-2 text-2xl font-black text-white sm:text-3xl">{c.title}</h3>
+            </div>
+            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${c.tone} text-white shadow-lg`}><Icon className="h-6 w-6" /></span>
+          </div>
+        </div>
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <p className="text-sm leading-7 text-muted-foreground">{c.desc}</p>
+          <div className="mt-5 flex items-center gap-2 text-xs">
+            {c.steps.map((s, k) => (
+              <div key={s} className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="truncate rounded-lg bg-muted px-2 py-1 font-medium">{s}</span>
+                {k < c.steps.length - 1 && <span className="h-px flex-1 bg-border" />}
+              </div>
+            ))}
+          </div>
+          <span className="mt-6 inline-flex items-center gap-2 self-start text-sm font-bold text-primary">
+            مشاهده سطوح و سنجه‌ها<ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+          </span>
+        </div>
+      </Link>
+    </motion.div>
   );
 }
 

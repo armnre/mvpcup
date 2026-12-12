@@ -11,6 +11,7 @@ import { PageHeader } from '../components/bits';
 
 export const Route = createFileRoute('/guide')({
   head: () => ({ meta: [{ title: 'راهنمای TRL و MRL | MVPCup' }, { name: 'description', content: 'راهنمای کامل سطوح آمادگی فناوری و بازار برای تیم‌ها و داوران MVPCup' }] }),
+  validateSearch: (s: Record<string, unknown>): { m?: Metric } => (s.m === 'MRL' || s.m === 'TRL' ? { m: s.m } : {}),
   component: Guide,
 });
 
@@ -20,7 +21,8 @@ const META: Record<Metric, { levels: Level[]; name: string; icon: typeof Cpu; to
 };
 
 function Guide() {
-  const [metric, setMetric] = useState<Metric>('TRL');
+  const { m: initial } = Route.useSearch();
+  const [metric, setMetric] = useState<Metric>(initial ?? 'TRL');
   return (
     <div className="container mx-auto max-w-6xl px-4 py-12">
       <PageHeader eyebrow="راهنمای تیم‌ها و داوران" title="سطوح آمادگی TRL و MRL" desc="معیار مشترک رقابت: هر سطح با سنجه‌های مشخص و شاهد قابل راستی‌آزمایی سنجیده می‌شود. سطح خود را پیدا کنید و ببینید برای سطح بعد چه لازم است." />

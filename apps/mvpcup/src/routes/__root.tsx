@@ -20,6 +20,8 @@ function Shell() {
   );
 }
 
+const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='12' fill='%230f172a'/%3E%3Cpath d='M27.5 6 12 27h10l-2.5 15L36 20H25.5L27.5 6Z' fill='url(%23g)'/%3E%3C/svg%3E";
+
 export const Route = createRootRouteWithContext<ZiteRouterContext>()({
   head: () => ({
     meta: [
@@ -29,7 +31,7 @@ export const Route = createRootRouteWithContext<ZiteRouterContext>()({
       { title: 'MVPCup | رقابت ملی MVP استارتاپ‌ها' },
       { name: 'description', content: 'MVPCup.ir — رقابت ۳۲ تیم استارتاپی با ارزیابی TRL و MRL، داوری مستقل و ارائه حضوری فینالیست‌ها.' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [{ rel: 'stylesheet', href: appCss }, { rel: 'icon', type: 'image/svg+xml', href: FAVICON }, { rel: 'apple-touch-icon', href: FAVICON }],
   }),
   component: Shell,
   shellComponent: RootDocument,

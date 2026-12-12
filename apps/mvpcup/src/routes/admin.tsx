@@ -1,11 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, CalendarDays, RefreshCw, ExternalLink, LogOut } from 'lucide-react';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
-import { adminLogin } from '../lib/auth.functions';
+import { adminLogin, signOut } from '../lib/auth.functions';
 import { LogoMark } from '../components/Logo';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ShieldCheck, LayoutDashboard, CalendarClock, Users, Scale, Settings2, BarChart3, Mic2, ScrollText } from 'lucide-react';
@@ -41,7 +41,7 @@ function AdminBody() {
   const { data } = useSuspenseQuery(adminQuery);
   return (
     <div className="container mx-auto px-4 py-6 sm:py-10">
-      <PageHeader eyebrow="پنل مدیریت" title="مرکز کنترل رقابت" desc="از پیش‌ثبت‌نام تا اعلام نتایج روی سن، همه‌چیز از اینجا مدیریت می‌شود." />
+      <PageHeader eyebrow="پنل مدیریت" title="مرکز کنترل رقابت" desc="از پیش‌ثبت‌نام تا اعلام نتایج روی سن، همه‌چیز از اینجا مدیریت می‌شود."><AdminToolbar /></PageHeader>
       <Tabs defaultValue="overview" dir="rtl">
         <div className="sticky top-16 z-30 -mx-4 mb-6 bg-background/85 px-4 py-2 backdrop-blur-xl sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
           <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto border border-border bg-card p-1 [scrollbar-width:none] sm:flex-wrap">
@@ -50,6 +50,21 @@ function AdminBody() {
         </div>
         {TABS.map(([v, , , C]) => <TabsContent key={v} value={v}><C d={data} /></TabsContent>)}
       </Tabs>
+    </div>
+  );
+}
+
+function AdminToolbar() {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const out = useMutation({ mutationFn: () => signOut(), onSuccess: () => qc.resetQueries(), onError: e => toast.error(e.message) });
+  const today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date());
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="chip bg-muted text-xs"><CalendarDays className="h-3.5 w-3.5" />{today}</span>
+      <Button variant="outline" size="sm" className="border-border" disabled={busy} onClick={async () => { setBusy(true); await qc.invalidateQueries(); setBusy(false); toast.success('داده‌ها به‌روز شد'); }}><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />به‌روزرسانی</Button>
+      <Button variant="outline" size="sm" className="border-border" asChild><Link to="/"><ExternalLink className="h-4 w-4" />مشاهده سایت</Link></Button>
+      <Button variant="ghost" size="sm" className="text-destructive" disabled={out.isPending} onClick={() => out.mutate()}><LogOut className="h-4 w-4" />خروج</Button>
     </div>
   );
 }
