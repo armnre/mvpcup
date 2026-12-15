@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ArrowRight, ExternalLink, Eye, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import { Textarea } from '@project/components/ui/textarea';
 import { judgeTeamQuery } from '../../../lib/queries';
 import { judgeIndependent, judgeSave } from '../../../lib/judge.functions';
 import { METRIC_NAMES, RULES, fa, levelOf, pctOf, type Metric } from '../../../lib/levels';
+import { weightsQuery } from '../../../lib/queries';
 import { CriteriaMatrix } from '../../../components/CriteriaMatrix';
 import { Empty } from '../../../components/bits';
 
@@ -42,6 +43,7 @@ type V = { checks: string[]; evidence: string; feedback: string; seen: boolean; 
 
 function MetricPanel({ teamId, metric, v, locked }: { teamId: string; metric: Metric; v: V; locked: boolean }) {
   const qc = useQueryClient();
+  const cw = useQuery(weightsQuery).data?.weights;
   const [checks, setChecks] = useState(v.checks);
   const [ev, setEv] = useState(v.evidence);
   const [fb, setFb] = useState(v.feedback);
@@ -75,7 +77,7 @@ function MetricPanel({ teamId, metric, v, locked }: { teamId: string; metric: Me
             {v.self && (
               <div className="rounded-xl border border-accent/30 bg-accent/5 p-4">
                 <h3 className="font-bold text-accent">خودارزیابی تیم — {metric}</h3>
-                <div className="mt-1 text-sm">سطح حاصل: <b>{fa(levelOf(metric, v.self.checks), 0)}</b> · امتیاز: {fa(pctOf(metric, v.self.checks))}٪ · رأی شما: {fa(pctOf(metric, checks))}٪</div>
+                <div className="mt-1 text-sm">سطح حاصل: <b>{fa(levelOf(metric, v.self.checks), 0)}</b> · امتیاز: {fa(pctOf(metric, v.self.checks, cw))}٪ · رأی شما: {fa(pctOf(metric, checks, cw))}٪</div>
                 <p className="mt-2 text-sm leading-7 text-muted-foreground">{v.self.evidence || '—'}</p>
                 {v.changed && <span className="chip mt-2 bg-[hsl(var(--warning)/.12)] text-[hsl(var(--warning))]">امتیاز پس از دیدن خودارزیابی تغییر کرده</span>}
               </div>

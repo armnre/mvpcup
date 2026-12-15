@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@project/components/lib/utils';
-import { SCALES, fa, levelOf, pctOf, type Metric } from '../lib/levels';
+import { useQuery } from '@tanstack/react-query';
+import { SCALES, fa, levelOf, pctOf, pointsOf, totalPoints, weightOf, type Metric } from '../lib/levels';
+import { weightsQuery } from '../lib/queries';
 import { Bar } from './bits';
 
 /** Level-by-level criteria checklist for a TRL or MRL assessment. */
@@ -12,13 +14,15 @@ export function CriteriaMatrix({ metric, checks, onChange, disabled }: { metric:
     if (disabled || !onChange) return;
     const n = new Set(set); n.has(k) ? n.delete(k) : n.add(k); onChange([...n]);
   };
-  const lv = levelOf(metric, checks), pct = pctOf(metric, checks);
+  const w = useQuery(weightsQuery).data?.weights;
+  const lv = levelOf(metric, checks), pct = pctOf(metric, checks, w);
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3 rounded-xl bg-muted/60 p-3 text-sm">
         <span>سطح حاصل: <b className="text-primary">{fa(lv, 0)}</b></span>
         <Bar value={pct} className="flex-1" />
         <span className="tabular-nums">{fa(pct)}٪</span>
+        <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">{fa(pointsOf(metric, checks, w))} از {fa(totalPoints(metric, w))} امتیاز</span>
       </div>
       {SCALES[metric].map((l, i) => {
         const done = l.criteria.filter((_, j) => set.has(`${i}.${j}`)).length;
@@ -40,7 +44,8 @@ export function CriteriaMatrix({ metric, checks, onChange, disabled }: { metric:
                     <button type="button" key={k} disabled={disabled} onClick={() => toggle(k)}
                       className={cn('flex w-full items-start gap-3 rounded-lg p-2 text-right text-sm transition', !disabled && 'hover:bg-muted', on && 'bg-primary/5')}>
                       <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border', on ? 'border-primary bg-primary text-primary-foreground' : 'border-border')}>{on && <Check className="h-3.5 w-3.5" />}</span>
-                      <span className="leading-6">{c}</span>
+                      <span className="flex-1 leading-6">{c}</span>
+                      <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">{fa(weightOf(w, metric, k))} امتیاز</span>
                     </button>
                   );
                 })}

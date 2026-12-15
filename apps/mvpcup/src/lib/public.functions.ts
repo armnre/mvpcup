@@ -2,12 +2,18 @@ import { currentUser } from './auth.server';
 import { z } from 'zod';
 import { publicFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
+import { parseWeights } from './levels';
 import { computeResults, getPhases, getRoles, getSettings, loadAll, one } from './core.server';
 
 export const getMe = publicFn({ method: 'GET', description: 'نقش‌های کاربر فعلی (تیم، داور، ادمین)' }).handler(async () => {
   const u = await currentUser();
   const r = await getRoles(u);
   return { signedIn: !!u, mobile: u?.mobile ?? null, name: u?.name ?? null, ...r };
+});
+
+export const getCriteriaWeights = publicFn({ method: 'GET', description: 'امتیاز هر سنجه TRL و MRL و وزن هر معیار' }).handler(async () => {
+  const s = await getSettings();
+  return { weights: parseWeights(s.criteriaWeights), weightTrl: s.weightTrl ?? 50, weightMrl: s.weightMrl ?? 50, weightSelf: s.weightSelf ?? 0 };
 });
 
 export const getHome = publicFn({ method: 'GET', description: 'آمار و زمان‌بندی صفحه اصلی' }).handler(async () => {

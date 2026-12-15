@@ -1,6 +1,6 @@
 import { zite } from 'zitejs/db';
 import { ZiteError } from 'zitejs/start';
-import { levelOf, parseChecks, pctOf, type Metric } from './levels';
+import { levelOf, parseChecks, parseWeights, pctOf, type Metric } from './levels';
 
 export const one = (v?: string | string[] | null) => (Array.isArray(v) ? v[0] : v) ?? '';
 export const many = (v?: string | string[] | null) => [v ?? []].flat();
@@ -78,13 +78,13 @@ export type TeamResult = { id: string; name: string; domain: string; trackingNum
 
 export function computeResults({ teams, scores, settings }: Pick<All, 'teams' | 'scores' | 'settings'>) {
   const w = (settings.weightSelf ?? 0) / 100, thr = settings.threshold ?? 20;
-  const wT = settings.weightTrl ?? 50, wM = settings.weightMrl ?? 50;
+  const wT = settings.weightTrl ?? 50, wM = settings.weightMrl ?? 50, cw = parseWeights(settings.criteriaWeights);
   const rows: TeamResult[] = teams.filter(t => t.status === 'approved').map(t => {
     const metric = (m: Metric): MetricResult => {
       const selfChecks = parseChecks(m === 'TRL' ? t.selfTrlChecks : t.selfMrlChecks);
-      const self = pctOf(m, selfChecks);
+      const self = pctOf(m, selfChecks, cw);
       const done = scores.filter(s => one(s.team) === t.id && s.metric === m && s.submitted);
-      const ps = done.map(s => pctOf(m, parseChecks(s.checks)));
+      const ps = done.map(s => pctOf(m, parseChecks(s.checks), cw));
       const avg = agg(ps, settings.aggregation);
       const spread = ps.length ? Math.max(...ps) - Math.min(...ps) : 0;
       const level = done.length ? done.reduce((a, s) => a + levelOf(m, parseChecks(s.checks)), 0) / done.length : 0;

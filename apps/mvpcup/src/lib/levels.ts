@@ -45,10 +45,16 @@ export const parseChecks = (s?: string | null): string[] => {
   try { const v = JSON.parse(s || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 };
 export const totalCriteria = (m: Metric) => SCALES[m].reduce((a, l) => a + l.criteria.length, 0);
-export const pctOf = (m: Metric, checks: string[]) => {
-  const valid = checks.filter(k => { const [l, i] = k.split('.').map(Number); return SCALES[m][l]?.criteria[i] !== undefined; });
-  return (valid.length / totalCriteria(m)) * 100;
+/** Points of each criterion, keyed "level.index" (0-based). Missing = 1 point. */
+export type Weights = Partial<Record<Metric, Record<string, number>>>;
+export const parseWeights = (s?: string | null): Weights => {
+  try { const v = JSON.parse(s || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 };
+export const weightOf = (w: Weights | undefined, m: Metric, k: string) => { const v = w?.[m]?.[k]; return typeof v === 'number' && v >= 0 ? v : 1; };
+export const totalPoints = (m: Metric, w?: Weights) => SCALES[m].reduce((a, l, i) => a + l.criteria.reduce((b, _, j) => b + weightOf(w, m, `${i}.${j}`), 0), 0);
+export const pointsOf = (m: Metric, checks: string[], w?: Weights) =>
+  [...new Set(checks)].reduce((a, k) => { const [l, i] = k.split('.').map(Number); return SCALES[m][l]?.criteria[i] !== undefined ? a + weightOf(w, m, k) : a; }, 0);
+export const pctOf = (m: Metric, checks: string[], w?: Weights) => { const t = totalPoints(m, w); return t ? (pointsOf(m, checks, w) / t) * 100 : 0; };
 export const levelOf = (m: Metric, checks: string[]) => {
   const set = new Set(checks);
   let lv = 0;

@@ -18,7 +18,7 @@ export const getAdminData = publicFn({ method: 'GET', description: 'همه دا�
   const { rows, ranked } = computeResults(all);
   const s = all.settings;
   return {
-    settings: { judgesPerTeam: s.judgesPerTeam ?? 3, aggregation: s.aggregation ?? 'mean', weightTrl: s.weightTrl ?? 50, weightMrl: s.weightMrl ?? 50, weightSelf: s.weightSelf ?? 0, threshold: s.threshold ?? 20, finalists: s.finalists ?? 8, capacity: s.capacity ?? 32, published: !!s.published, started: !!s.started, locked: !!s.locked, projector: !!s.projector, currentTeamId: s.currentTeamId ?? null },
+    settings: { judgesPerTeam: s.judgesPerTeam ?? 3, aggregation: s.aggregation ?? 'mean', weightTrl: s.weightTrl ?? 50, weightMrl: s.weightMrl ?? 50, weightSelf: s.weightSelf ?? 0, threshold: s.threshold ?? 20, finalists: s.finalists ?? 8, capacity: s.capacity ?? 32, published: !!s.published, started: !!s.started, locked: !!s.locked, projector: !!s.projector, currentTeamId: s.currentTeamId ?? null, criteriaWeights: s.criteriaWeights ?? null },
     phases: phases.map(p => ({ id: p.id, name: p.name ?? '', key: p.key ?? '', start: p.start ?? null, end: p.end ?? null, manualStatus: p.manualStatus ?? null })),
     teams: all.teams.map(t => ({ id: t.id, name: t.name ?? '', domain: t.domain ?? '', leaderName: t.leaderName ?? '', mobile: t.mobile ?? '', email: t.email ?? '', status: t.status ?? 'pending', trackingNumber: t.trackingNumber ?? 0, hasSelf: parseChecks(t.selfTrlChecks).length > 0 && parseChecks(t.selfMrlChecks).length > 0 && !!t.selfTrlEvidence && !!t.selfMrlEvidence, created: t.created ?? null })),
     judges: all.judges.map(j => ({ id: j.id, name: j.name ?? '', mobile: j.mobile ?? '', expertise: j.expertise ?? '', conflicts: many(j.conflictTeams) })),
@@ -124,6 +124,17 @@ export const autoAssign = publicFn({ method: 'POST', description: 'تخصیص خ
   for (let i = 0; i < recs.length; i += 100) await zite.assignments.bulkCreate({ records: recs.slice(i, i + 100) });
   await log(`تخصیص خودکار ${recs.length} مورد`, context.user.email);
 });
+
+export const saveCriteriaWeights = publicFn({ method: 'POST', description: 'ذخیره امتیاز هر سنجه TRL و MRL' })
+  .validator(z.object({ TRL: z.record(z.string(), z.number().min(0).max(100)), MRL: z.record(z.string(), z.number().min(0).max(100)) }))
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    await requireAdmin(user);
+    const all = await loadAll();
+    await zite.settings.update({ id: all.settings.id, record: { criteriaWeights: JSON.stringify(data) } });
+    await log('تغییر امتیاز سنجه‌ها', user.email);
+    return { ok: true };
+  });
 
 export const saveSettings = publicFn({ method: 'POST', description: 'ذخیره تنظیمات موتور داوری' })
   .validator(z.object({

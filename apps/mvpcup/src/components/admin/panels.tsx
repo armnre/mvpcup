@@ -170,9 +170,9 @@ export function SettingsPanel({ d }: { d: D }) {
         <div className="grid gap-3 md:grid-cols-4">
           {num('judgesPerTeam', 'تعداد داور هر تیم')}
           <div><label className="text-xs text-muted-foreground">مدل تجمیع</label><Select value={f.aggregation} onValueChange={v => setF({ ...f, aggregation: v as 'mean' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="mean">میانگین ساده</SelectItem><SelectItem value="trim">بدون بیشترین و کمترین</SelectItem><SelectItem value="median">میانه</SelectItem></SelectContent></Select></div>
-          {num('weightTrl', 'وزن TRL')}{num('weightMrl', 'وزن MRL')}{num('weightSelf', 'وزن خودارزیابی (٪)')}{num('threshold', 'آستانه اختلاف بازبینی')}{num('finalists', 'تعداد فینالیست')}{num('capacity', 'ظرفیت تیم‌ها')}
+          {num('weightTrl', 'وزن TRL در امتیاز نهایی')}{num('weightMrl', 'وزن MRL در امتیاز نهایی')}{num('weightSelf', 'وزن خودارزیابی (٪)')}{num('threshold', 'آستانه اختلاف بازبینی')}{num('finalists', 'تعداد فینالیست')}{num('capacity', 'ظرفیت تیم‌ها')}
         </div>
-        <p className="mt-3 text-xs leading-6 text-muted-foreground">امتیاز هر معیار = درصد سنجه‌های تأییدشده. نهایی معیار = داوران × (۱ − وزن خود) + خودارزیابی × وزن خود. امتیاز نهایی = میانگین وزنی TRL و MRL.</p>
+        <p className="mt-3 text-xs leading-6 text-muted-foreground">امتیاز هر معیار = مجموع امتیاز سنجه‌های تأییدشده ÷ مجموع امتیاز همه سنجه‌ها (امتیاز هر سنجه در تب «امتیاز سنجه‌ها» تعیین می‌شود). نهایی معیار = داوران × (۱ − وزن خود) + خودارزیابی × وزن خود. امتیاز نهایی = میانگین وزنی TRL و MRL.</p>
         <Button className="grad-bg mt-4" disabled={save.isPending} onClick={() => save.mutate(f)}>ذخیره تنظیمات</Button>
       </Card>
       <Card title="کنترل‌ها">

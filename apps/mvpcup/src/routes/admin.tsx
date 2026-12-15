@@ -8,11 +8,12 @@ import { Label } from '@project/components/ui/label';
 import { adminLogin, signOut } from '../lib/auth.functions';
 import { LogoMark } from '../components/Logo';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ShieldCheck, LayoutDashboard, CalendarClock, Users, Scale, Settings2, BarChart3, Mic2, ScrollText } from 'lucide-react';
+import { ListChecks, ShieldCheck, LayoutDashboard, CalendarClock, Users, Scale, Settings2, BarChart3, Mic2, ScrollText } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import { adminQuery, meQuery } from '../lib/queries';
 import { PageHeader } from '../components/bits';
+import { CriteriaWeightsPanel } from '../components/admin/CriteriaWeightsPanel';
 import { Overview, PhasesPanel, TeamsPanel, JudgesPanel, SettingsPanel, RankingPanel, EventPanel, LogPanel } from '../components/admin/panels';
 
 export const Route = createFileRoute('/admin')({
@@ -33,7 +34,7 @@ function Admin() {
 
 const TABS = [
   ['overview', 'نمای کلی', LayoutDashboard, Overview], ['phases', 'زمان‌بندی', CalendarClock, PhasesPanel], ['teams', 'تیم‌ها', Users, TeamsPanel],
-  ['judges', 'داوران', Scale, JudgesPanel], ['settings', 'موتور داوری', Settings2, SettingsPanel], ['ranking', 'رتبه‌بندی', BarChart3, RankingPanel],
+  ['judges', 'داوران', Scale, JudgesPanel], ['settings', 'موتور داوری', Settings2, SettingsPanel], ['weights', 'امتیاز سنجه‌ها', ListChecks, CriteriaWeightsPanel], ['ranking', 'رتبه‌بندی', BarChart3, RankingPanel],
   ['event', 'روز رویداد', Mic2, EventPanel], ['log', 'لاگ', ScrollText, LogPanel],
 ] as const;
 
